@@ -350,9 +350,10 @@ function pill(){const ids=G?[G.mode==="prac"?"ppill":"pill"]:["pill","ppill"];
   const cls=micOK===false?"pill off":G&&G.listening?"pill go":"pill";
   const mic='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>';
   ids.forEach(id=>{$(id).className=cls;$(id).innerHTML=(G&&G.listening?mic:"")+txt})}
-/* each 段: rounds 1-3 go ×1→×10 in order, rounds 4-10 (and ぜんぶ) are random */
+/* れんしゅう is always in order; ホーム: rounds 1-3 of each 段 go ×1→×10 in order, rounds 4-10 (and ぜんぶ) are random */
 const ordered=()=>S.dan!=="all"&&(S.rounds[S.dan]||0)<3;
 function deck(){const ds=S.dan==="all"?[1,2,3,4,5,6,7,8,9,10]:[S.dan],a=[];ds.forEach(d=>{for(let m=1;m<=10;m++)a.push(fact(d,m))});
+  if(G&&G.mode==="prac")return a.reverse();
   if(ordered()){const done=S.part[S.dan]||0;return a.slice(done).reverse()}
   for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function start(mode){if(G)stop();
