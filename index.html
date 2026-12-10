@@ -398,11 +398,11 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
       else if(c.wait>=2){c.gaveUp=true;listen=null;on(t,()=>{if(G){G.listening=false;pill();miss(c)}});G.deck.unshift(c)}}
     drums(t,spb,duck)}}
 function finishRound(){if(!G)return;const d=S.dan,mode=G.mode;
-  const t=ctx.currentTime;say("change",t);cheer(t,true);change();
+  const t=ctx.currentTime;say("sugoi",t);cheer(t,true);change();
   S.part[d]=0;const before=S.rounds[d]||0;S.rounds[d]=before+1;
   const clearNow=before<10&&S.rounds[d]>=10;if(clearNow&&d==="all")S.legend=true;save();
   setTimeout(()=>{stop();if(clearNow){say("clear",ctx.currentTime);cheer(ctx.currentTime,true);showClear(d)}else showRound(d)},2600)}
-function change(){const fx=$("fx");fx.innerHTML='<div class="rain"></div><div class="chg">バズリウム<br>チェンジ！</div>';
+function change(){const fx=$("fx");fx.innerHTML='<div class="rain"></div><div class="chg">10もん<br>せいかい！</div>';
   const cs=["#ff4f9a","#ffd23f","#5fd6ff","#b14dff","#fff"];
   for(let i=0;i<46;i++){const c=document.createElement("i");c.className="conf";c.style.left=Math.random()*100+"%";c.style.background=cs[i%5];c.style.setProperty("--dx",(Math.random()*80-40)+"px");c.style.animationDelay=Math.random()*.9+"s";fx.appendChild(c)}
   for(let i=0;i<12;i++){const w=document.createElement("div");w.className="fth";w.style.left=Math.random()*90+"%";w.style.setProperty("--dx",(Math.random()*120-60)+"px");w.style.animationDelay=Math.random()*1.2+"s";
