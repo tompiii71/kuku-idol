@@ -219,7 +219,8 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
 const $=id=>document.getElementById(id);
 /* ---------- data ---------- */
 const YOMI={1:"いんいち いんに いんさん いんし いんご いんろく いんしち いんはち いんく",2:"にいち ににん にさん にし にご にろく にしち にはち にく",3:"さんいち さんに さざん さんし さんご さぶろく さんしち さんぱ さんく",4:"しいち しに しさん しし しご しろく ししち しは しく",5:"ごいち ごに ごさん ごし ごご ごろく ごしち ごは ごっく",6:"ろくいち ろくに ろくさん ろくし ろくご ろくろく ろくしち ろくは ろっく",7:"しちいち しちに しちさん しちし しちご しちろく しちしち しちは しちく",8:"はちいち はちに はちさん はちし はちご はちろく はちしち はっぱ はっく",9:"くいち くに くさん くし くご くろく くしち くは くく",10:"じゅういち じゅうに じゅうさん じゅうし じゅうご じゅうろく じゅうしち じゅうはち じゅうく"};
-const fact=(d,m)=>({d,m,v:d*m,y:YOMI[d].split(" ")[m-1],k:`q${d}_${m}`});
+const DANY=["","いち","に","さん","よん","ご","ろく","なな","はち","きゅう","じゅう"];
+const fact=(d,m)=>({d,m,v:d*m,y:m===10?DANY[d]+" かける じゅう":YOMI[d].split(" ")[m-1],k:`q${d}_${m}`});
 const TITLES=["アイドルのたまご","<ruby>下積<rt>したづ</rt></ruby>みアイドル","まちの にんきもの","ライブハウスの スター","うわさの アイドル","にんき アイドル","テレビの アイドル","アリーナ アイドル","トップ アイドル","スーパー アイドル","グランプリ アイドル"];
 const LEGEND="<ruby>伝説<rt>でんせつ</rt></ruby>のアイドル";
 const COS=[{n:"ふだんぎ",img:"img/c0.webp"},{n:"ピンクリボン",img:"img/c1.webp"},{n:"マリンセーラー",img:"img/c2.webp"},{n:"サンシャイン",img:"img/c3.webp"},{c:"#b14dff"},{c:"#1fd6a0"},{c:"#ff8a2b"},{c:"#ff3b5c"},{c:"#9aa7ff"},{c:"#d8dde8"},{c:"#ffc400"}];
@@ -276,7 +277,7 @@ function initAudio(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAu
   comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.connect(ctx.destination);
   mus=ctx.createGain();mus.gain.value=.55;mus.connect(comp);vox=ctx.createGain();vox.gain.value=1;vox.connect(comp);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const n=noiseBuf.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;
-  const keys=[];for(let d=1;d<=10;d++){for(let m=1;m<=9;m++)keys.push(`q${d}_${m}`);keys.push("d"+d)}
+  const keys=[];for(let d=1;d<=10;d++){for(let m=1;m<=10;m++)keys.push(`q${d}_${m}`);keys.push("d"+d)}
   keys.push("seikai","sugoi","ikuyo","again","change","clear","zenbu","ganbare");
   keys.forEach(k=>fetch("v/"+k+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ng)=>ctx.decodeAudioData(b,ok,ng))).then(b=>BUF[k]=b).catch(()=>{}))}
 const mtof=m=>440*2**((m-69)/12);
@@ -307,7 +308,7 @@ const KD={"〇":0,"零":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":
 function kanjiNum(s){return s.replace(/[〇零一二三四五六七八九十百]+/g,w=>{let tot=0,cur=0;for(const ch of w){if(ch in KD)cur=cur*10+KD[ch];else if(ch==="十"){tot+=(cur||1)*10;cur=0}else if(ch==="百"){tot+=(cur||1)*100;cur=0}}return " "+(tot+cur)+" "})}
 function norm(s){s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));s=kata2hira(kanjiNum(s));return s.replace(/[、。,.!！?？・ー\-＝=×x*]/g," ").replace(/\s+/g," ").trim()}
 const U={1:["いち"],2:["に"],3:["さん"],4:["し","よん"],5:["ご"],6:["ろく"],7:["しち","なな"],8:["はち"],9:["く","きゅう"]};
-function forms(v){if(v<10)return U[v];const t=Math.floor(v/10),u=v%10,T=t===1?["じゅう"]:U[t].map(x=>x+"じゅう");return u?T.flatMap(a=>U[u].map(b=>a+b)):T}
+function forms(v){if(v===100)return["ひゃく"];if(v<10)return U[v];const t=Math.floor(v/10),u=v%10,T=t===1?["じゅう"]:U[t].map(x=>x+"じゅう");return u?T.flatMap(a=>U[u].map(b=>a+b)):T}
 function matches(raw,f){let s=norm(raw);if(!s)return false;
   const kq=f.y;s=s.replace(new RegExp("^"+kq),"").trim();
   let toks=s.match(/\d+/g)||[];const D=String(f.d),M=String(f.m),V=String(f.v);
@@ -349,7 +350,10 @@ function pill(){const ids=G?[G.mode==="prac"?"ppill":"pill"]:["pill","ppill"];
   const cls=micOK===false?"pill off":G&&G.listening?"pill go":"pill";
   const mic='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>';
   ids.forEach(id=>{$(id).className=cls;$(id).innerHTML=(G&&G.listening?mic:"")+txt})}
-function deck(){const ds=S.dan==="all"?[1,2,3,4,5,6,7,8,9,10]:[S.dan],a=[];ds.forEach(d=>{for(let m=1;m<=9;m++)a.push(fact(d,m))});
+/* each 段: rounds 1-3 go ×1→×10 in order, rounds 4-10 (and ぜんぶ) are random */
+const ordered=()=>S.dan!=="all"&&(S.rounds[S.dan]||0)<3;
+function deck(){const ds=S.dan==="all"?[1,2,3,4,5,6,7,8,9,10]:[S.dan],a=[];ds.forEach(d=>{for(let m=1;m<=10;m++)a.push(fact(d,m))});
+  if(ordered()){const done=S.part[S.dan]||0;return a.slice(done).reverse()}
   for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function start(mode){if(G)stop();
   micStart();initAudio();ctx.resume();mus.gain.cancelScheduledValues(0);mus.gain.value=.55;

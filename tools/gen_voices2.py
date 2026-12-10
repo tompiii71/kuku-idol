@@ -38,6 +38,8 @@ for d, s in Q.items():
     for m, q in enumerate(s.split(), 1):
         jobs[f"q{d}_{m}"] = (q, 0.9)
 for i, n in enumerate(DAN, 1):
+    jobs[f"q{i}_10"] = (n + " かける じゅう", 0.95)
+for i, n in enumerate(DAN, 1):
     jobs[f"d{i}"] = (n + "の だん！", 1.0)
 for k, t in EXTRA.items():
     jobs[k] = (t, 1.0)
