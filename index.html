@@ -391,7 +391,7 @@ function start(mode){if(G)stop();
   G={mode,res:[],deck:[],cur:null,bar:0,next:ctx.currentTime+.2,intro:true,listening:false,done:false,chord:0};
   $(mode==="prac"?"go2":"go").textContent="ストップ";$(mode==="prac"?"go2":"go").classList.add("stop");
   timer=setInterval(tick,25);tick();cancelAnimationFrame(raf);loop();pill()}
-function stop(){if(!G)return;const m=G.mode;lastRes=G.res;G=null;listen=null;micStop();clearInterval(timer);cancelAnimationFrame(raf);events=[];
+function stop(){if(!G)return;const m=G.mode;if(m==="home")lastRes=G.res;G=null;listen=null;micStop();clearInterval(timer);cancelAnimationFrame(raf);events=[];
   if(ctx){mus.gain.setTargetAtTime(0,ctx.currentTime,.03)}
   $("go").textContent="スタート！";$("go2").textContent="れんしゅう スタート";$("go").classList.remove("stop");$("go2").classList.remove("stop");
   $("q").textContent="♪";$("yomi").textContent="";pill();paint()}
@@ -408,7 +408,7 @@ function ask(t,f,again){const prac=G.mode==="prac";
 function correct(f,heard){if(!G||G.cur!==f||f.ok)return;f.ok=true;f.okAt=ctx.currentTime;G.listening=false;pill();const now=ctx.currentTime,prac=G.mode==="prac";
   shan(now);cheer(now+.05,false);mus.gain.setTargetAtTime(.55,now,.05);say(Math.random()<.5?"seikai":"sugoi",now+.25);
   const r=$(prac?"pres":"res");r.querySelector("span").textContent=`「${heard}」`;r.className="res";void r.offsetWidth;r.className="res pop";
-  if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;G.res.push({f,ok:true});return}
+  if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;return}
   $("stage").classList.add("hide-q");$("idol").classList.remove("hop");void $("idol").offsetWidth;$("idol").classList.add("hop");
   $("crowd").classList.add("cheer");setTimeout(()=>$("crowd").classList.remove("cheer"),1500);
   S.fans+=1+(Math.random()*3|0);save();G.res.push({f,ok:true});paint()}
@@ -421,14 +421,14 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
     if(G.ending){G.next=Infinity;break}
     const c=G.cur;let duck=true;
     if(!c||c.ok&&t-c.okAt>.8||c.gaveUp){if(c&&c.ok)duck=false;
-      if(G.res.length>=10){G.ending=true;mus.gain.setTargetAtTime(.55,t,.05);drums(t,spb,false);HOOK.forEach(([m,s,l])=>lead(t+s*spb/2,m+12,l*spb/2*.9,.08));on(t,()=>finishRound());continue}
+      if(G.mode==="home"&&G.res.length>=10){G.ending=true;mus.gain.setTargetAtTime(.55,t,.05);drums(t,spb,false);HOOK.forEach(([m,s,l])=>lead(t+s*spb/2,m+12,l*spb/2*.9,.08));on(t,()=>finishRound());continue}
       if(!G.deck.length)G.deck=deck();const f=G.deck.pop();f.miss=0;f.wait=0;f.ok=false;f.gaveUp=false;f.retry=false;G.cur=f;ask(t,f);mus.gain.setTargetAtTime(.32,t+.4,.1)}
     else if(c.ok){duck=false;mus.gain.setTargetAtTime(.55,t,.05)}
     else{let again=false;
       if(c.retry){if(t-c.wrongAt>.6){c.retry=false;again=true}}
       else if(++c.wait>=2){c.miss++;again=true}
       if(again){c.wait=0;listen=null;G.listening=false;
-        if(c.miss>=2){c.gaveUp=true;G.res.push({f:c,ok:false});on(t,()=>{if(G){G.listening=false;pill();miss(c);paint()}})}
+        if(c.miss>=2){c.gaveUp=true;if(G.mode==="home")G.res.push({f:c,ok:false});on(t,()=>{if(G){G.listening=false;pill();miss(c);paint()}})}
         else{say("again",t);ask(t+Math.max(.6,clipLen("again")+.1),c,true)}}}
     drums(t,spb,duck)}}
 function finishRound(){if(!G)return;const d=S.dan,prac=G.mode==="prac",res=G.res.slice(),n=res.filter(x=>x.ok).length,all=n===10,t=ctx.currentTime;
