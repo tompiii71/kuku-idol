@@ -234,7 +234,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-b</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-c</div>
     </div>
   </section>
 </main>
@@ -572,6 +572,12 @@ if(framed||!SR)$("envwarn").innerHTML=`<div class="warn">${!SR?"この ブラウ
 try{initAudio()}catch(e){}
 paint();
 if(/^#(prac|cos|set)$/.test(location.hash))document.querySelector(`nav [data-v=${location.hash.slice(1)}]`).click();
+/* おためし用：?zenkuri で全クリ状態（今のセーブは .bak に保存）、?modosu で元にもどす */
+{const P=new URLSearchParams(location.search),BK=KEY+".bak";
+  if(P.has("zenkuri")){if(!localStorage.getItem(BK))localStorage.setItem(BK,JSON.stringify(S));
+    const r={all:10};for(let d=1;d<=9;d++)r[d]=10;S={...S,rounds:r,legend:true,pend:{},fans:Math.max(S.fans,1500)};save();history.replaceState(null,"",location.pathname);paint();setTimeout(showEnding,700)}
+  else if(P.has("modosu")){const b=localStorage.getItem(BK);history.replaceState(null,"",location.pathname);
+    if(b){S={...S,...JSON.parse(b)};localStorage.removeItem(BK);save();paint();popup("<h2>もとに もどしたよ</h2>")}else popup("<h2>もどす データが ないよ</h2>")}}
 window.__kuku={matches,fact,forms,norm};
 }
 </script>
