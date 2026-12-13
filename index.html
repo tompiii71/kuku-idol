@@ -73,6 +73,11 @@ main{position:relative}
 .dots i{width:13px;height:13px;border-radius:50%;background:#ffffff30}
 .dots i.on{background:var(--sun);box-shadow:0 0 8px var(--sun)}
 .dots i.ng{background:#ff8fa8}
+.dots.n30{display:grid;grid-template-columns:repeat(10,7px);gap:3px}.dots.n30 i{width:7px;height:7px}
+.dg button.lock{opacity:.55;background:#ffffff10}
+.rl.r30{grid-template-columns:1fr 1fr 1fr;gap:3px 5px;font-size:12px}.rl.r30 li{padding:2px 5px}
+.endg{background:linear-gradient(180deg,#ffe3f1,#fff8d6)!important}
+.endg h2{font-size:28px}.endg .sub{font-size:14px;color:#7a4bd6;line-height:1.6}
 .ctl{display:grid;grid-template-columns:auto 1fr;gap:8px}
 .chip{min-height:58px;padding:0 14px;border-radius:18px;background:#ffffff1c;border:2px solid #ffffff40;font-weight:800;font-size:18px;white-space:nowrap}
 .chip small{display:block;font-size:11px;opacity:.75;font-weight:500}
@@ -219,7 +224,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-g</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-h</div>
     </div>
   </section>
 </main>
@@ -248,10 +253,13 @@ const COS=[{n:"ふだんぎ",img:"img/c0.webp"},{n:"ピンクリボン",img:"img
 const KEY="kukuIdol.v1";
 let S={name:"",bpm:120,dan:1,rounds:{},fans:0,pend:{},weak:{},legend:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S={...S,...s};S.pend=S.pend||{};S.weak=S.weak||{}}catch(e){}
+if(S.dan==="all"&&!(()=>{for(let d=1;d<=9;d++)if((S.rounds[d]||0)<10)return false;return true})())S.dan=1;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cleared=()=>{let n=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10)n++;return n};
 const titleHTML=()=>S.legend?LEGEND:TITLES[cleared()];
 const stageCos=()=>{let c=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10&&COS[d].img)c=d;return c};
+const QN=()=>S.dan==="all"?30:10;
+const allOpen=()=>cleared()>=9;
 const danName=d=>d==="all"?"ぜんぶの だん":`${d}の だん`;
 
 /* ---------- render ---------- */
@@ -274,7 +282,7 @@ function paint(){
   ["danbtn","danbtn2"].forEach(id=>$(id).querySelector("span").textContent=danName(d));
   $("qdan").textContent=danName(d);
   $("cnt").innerHTML=r>=10?`${danName(d)} <span style="color:var(--sun)">クリア！</span>`:`${danName(d)}　<span style="color:var(--sun)">${r+1}かいめ</span> / 10かい`;
-  $("dots").innerHTML=Array.from({length:10},(_,i)=>`<i class="${RS[i]?(RS[i].ok?"on":"ng"):""}"></i>`).join("");
+  $("dots").className="dots"+(QN()===30?" n30":"");$("dots").innerHTML=Array.from({length:QN()},(_,i)=>`<i class="${RS[i]?(RS[i].ok?"on":"ng"):""}"></i>`).join("");
   $("name").value=S.name;[...$("tempo").children].forEach(b=>b.classList.toggle("on",+b.dataset.b===S.bpm));
   renderCos()}
 function renderCos(){const cl=d=>d===0||(S.rounds[d]||0)>=10,now=stageCos();
@@ -283,7 +291,8 @@ function renderCos(){const cl=d=>d===0||(S.rounds[d]||0)>=10,now=stageCos();
     return `<div class="cc ${cls} ${i===now?"now":""}" style="--c:${c.c||"#fff"}"><img src="img/c0.webp" data-s="${pic&&un?c.img:"img/c0.webp"}" alt="">${!un?'<div class="qm">？</div>':!pic?'<div class="qm" style="font-size:12px">じゅんびちゅう</div>':""}<b>${lab}</b></div>`}).join("");
   $("cgrid").querySelectorAll("img").forEach(im=>im.src=im.dataset.s)}
 function renderDan(){$("dg").innerHTML=[1,2,3,4,5,6,7,8,9,"all"].map(d=>{const r=S.rounds[d]||0;
-    return `<button data-d="${d}" class="${d==="all"?"all":""} ${S.dan===d?"on":""} ${r>=10?"clr":""}">${d==="all"?"ぜんぶの だん（ランダム）":d}<small>${r>=10?"クリア":r+"/10"}</small></button>`}).join("")}
+    if(d==="all"&&!allOpen())return `<button data-d="all" class="all lock">🔒 ぜんぶの だん（ランダム 30もん）<small>9の だんまで クリアすると ひらくよ</small></button>`;
+    return `<button data-d="${d}" class="${d==="all"?"all":""} ${S.dan===d?"on":""} ${r>=10?"clr":""}">${d==="all"?"ぜんぶの だん（ランダム 30もん）":d}<small>${r>=10?"クリア":r+"/10"}</small></button>`}).join("")}
 /* ohajiki: m groups of d balls */
 function balls(d,m){const per=Math.min(d,5),rows=Math.ceil(d/5),gw=per*1.15+.5,gh=rows*1.15+.5,box=$("balls"),W=box.clientWidth||200,H=box.clientHeight||200;
   let best={s:0,c:1};for(let c=1;c<=m;c++){const r=Math.ceil(m/c),s=Math.min(W/(c*(gw+.35)),H/(r*(gh+.35)));if(s>best.s)best={s,c}}
@@ -425,9 +434,9 @@ function deck(){const ds=S.dan==="all"?[1,2,3,4,5,6,7,8,9]:[S.dan],a=[];ds.forEa
   const weak=a.filter(f=>S.weak[wkey(f)]).sort((x,y)=>S.weak[wkey(y)]-S.weak[wkey(x)]).slice(0,4);
   if(!weak.length)return a;
   const rest=a.filter(f=>!weak.includes(f)),again=weak.map(f=>fact(f.d,f.m));
-  const order=[...weak,...rest.slice(0,10-2*weak.length),...again];
+  const N=QN(),order=[...weak,...rest.slice(0,N-2*weak.length),...again];
   for(let i=order.length-1;i>weak.length;i--){const j=weak.length+(Math.random()*(i-weak.length+1)|0);[order[i],order[j]]=[order[j],order[i]]}
-  return [...order,...rest.slice(10-2*weak.length)].reverse()}
+  return [...order,...rest.slice(N-2*weak.length)].reverse()}
 function start(mode){if(G)stop();
   if(mode==="home")micStart();initAudio();ctx.resume();mus.gain.cancelScheduledValues(0);mus.gain.value=.55;
   G={mode,res:[],deck:[],cur:null,bar:0,next:ctx.currentTime+.2,intro:true,listening:false,done:false,chord:0};
@@ -469,7 +478,7 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
       drums(t,spb,false);continue}
     const c=G.cur;let duck=true;
     if(!c||c.ok&&t-c.okAt>.8||c.gaveUp){if(c&&c.ok)duck=false;
-      if(G.mode==="home"&&G.res.length>=10){G.ending=true;mus.gain.setTargetAtTime(.55,t,.05);drums(t,spb,false);HOOK.forEach(([m,s,l])=>lead(t+s*spb/2,m+12,l*spb/2*.9,.08));on(t,()=>finishRound());continue}
+      if(G.mode==="home"&&G.res.length>=QN()){G.ending=true;mus.gain.setTargetAtTime(.55,t,.05);drums(t,spb,false);HOOK.forEach(([m,s,l])=>lead(t+s*spb/2,m+12,l*spb/2*.9,.08));on(t,()=>finishRound());continue}
       if(!G.deck.length)G.deck=deck();const f=G.deck.pop();f.miss=0;f.wait=0;f.ok=false;f.gaveUp=false;f.retry=false;G.cur=f;ask(t,f);mus.gain.setTargetAtTime(.16,t+.4,.1)}
     else if(c.ok){duck=false;mus.gain.setTargetAtTime(.55,t,.05)}
     else{let again=false;
@@ -479,11 +488,12 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
         if(c.miss>=2){c.gaveUp=true;if(G.mode==="home")wk(c,1);if(G.mode==="home")G.res.push({f:c,ok:false});on(t,()=>{if(G){G.listening=false;pill();miss(c);paint()}})}
         else{say("again",t);ask(t+Math.max(.6,clipLen("again")+.1),c,true)}}}
     drums(t,spb,duck)}}
-function finishRound(){if(!G)return;const d=S.dan,prac=G.mode==="prac",res=G.res.slice(),n=res.filter(x=>x.ok).length,all=n===10,t=ctx.currentTime;
+function finishRound(){if(!G)return;const d=S.dan,prac=G.mode==="prac",res=G.res.slice(),n=res.filter(x=>x.ok).length,all=n===res.length&&n>0,t=ctx.currentTime;
   let clearNow=false,r=0;
   if(all){const L=LIVE[Math.random()*LIVE.length|0];cheer(t,true);say(L[0],t+1.1);change(L[1]);
     if(!prac){const before=S.rounds[d]||0;S.rounds[d]=before+1;r=S.rounds[d];clearNow=before<10&&r>=10;if(clearNow){S.fans+=S.pend[d]||0;S.pend[d]=0;if(d==="all")S.legend=true}save()}}
-  else{cheer(t,false);say(n>=7?"sugoi":"ganbare",t+.4)}
+  else if(!prac&&d==="all"&&n>=25){cheer(t,true);say("sugoi",t+.4)}
+  else if(prac||d!=="all"||n<25){cheer(t,false);say(n>=res.length*.7?"sugoi":"ganbare",t+.4)}
   setTimeout(()=>{stop();if(clearNow){say("clear",ctx.currentTime);cheer(ctx.currentTime,true);showClear(d)}else showResult(res,prac,all,r,d)},all?3800:1600)}
 const LIVE=[["live1","さいこうの<br>ライブだったね！"],["live2","みんな<br>ありがとー！"],["live3","こえ ちゃんと<br>とどいたよ！"],["live4","きょうも<br>きらきら できたね！"],["live5","また<br>あいに きてね！"]];
 function change(msg){const fx=$("fx");fx.innerHTML='<div class="rain"></div><div class="chg">'+msg+'</div>';
@@ -492,12 +502,19 @@ function change(msg){const fx=$("fx");fx.innerHTML='<div class="rain"></div><div
   for(let i=0;i<12;i++){const w=document.createElement("div");w.className="fth";w.style.left=Math.random()*90+"%";w.style.setProperty("--dx",(Math.random()*120-60)+"px");w.style.animationDelay=Math.random()*1.2+"s";
     w.innerHTML=`<svg viewBox="0 0 34 60"><path d="M17 58C16 40 6 30 8 16 10 6 17 2 17 2s7 4 9 14c2 14-8 24-9 42z" fill="${i%2?"#fff":"#ffc3dd"}" opacity=".95"/><path d="M17 58V8" stroke="#ff4f9a" stroke-width="1.2"/></svg>`;fx.appendChild(w)}
   setTimeout(()=>fx.innerHTML="",5200)}
-function popup(html){$("popin").innerHTML=html+'<button class="big" id="pok">OK！</button>';$("pop").classList.add("on");$("pok").onclick=()=>$("pop").classList.remove("on")}
+function showEnding(){const nm=S.name||"アイドル",c=COS[stageCos()];change("でんせつの<br>アイドル たんじょう！");
+  setTimeout(()=>change("ありがとう！"),2600);
+  popup(`<h2>🎉 エンディング 🎉</h2><img src="${c.img}" alt=""><p>しょうごう：${LEGEND}</p>
+  <p class="sub">${nm}は 九九を ぜんぶ おぼえて<br>みんなの でんせつの アイドルに なったよ！<br>ファン ${S.fans}にん、ほんとうに ありがとう！</p>
+  <p class="sub">これからも すきな だんで あそべるよ ♪</p>`);
+  $("popin").classList.add("endg");$("pok").textContent="これからも あそぶ！";$("pok").onclick=()=>{$("popin").classList.remove("endg");$("pop").classList.remove("on")}}
+function popup(html){$("popin").classList.remove("endg");$("popin").innerHTML=html+'<button class="big" id="pok">OK！</button>';$("pop").classList.add("on");$("pok").onclick=()=>$("pop").classList.remove("on")}
 function showResult(res,prac,all,r,d){const n=res.filter(x=>x.ok).length;
   const list=res.map(x=>`<li class="${x.ok?"ok":"ng"}">${x.f.d}×${x.f.m}<b>${x.ok?"◎":"＝"+x.f.v}</b></li>`).join("");
   const foot=prac?(all?"ぜんぶ いえたね！":"もういちど れんしゅう してみよう"):all?(r<10?`${danName(d)}　${r}かいめ クリア！ あと ${10-r}かい`:`${danName(d)}　クリア ずみ！`):"10もん ぜんぶ せいかいで 1かい クリアだよ";
-  popup(`<h2>${all?"ぜんもん せいかい！":`${n} / 10 せいかい`}</h2><ul class="rl">${list}</ul><p>${foot}</p>`)}
-function showClear(d){if(d==="all"){popup(`<h2>ぜんぶの だん クリア！</h2><p>しょうごう：${LEGEND}</p>`);return}
+  const N=res.length,foot2=!prac&&!all&&N===30?"30もん ぜんぶ せいかいで 1かい クリアだよ":foot;
+  popup(`<h2>${all?"ぜんもん せいかい！":`${n} / ${N} せいかい`}</h2><ul class="rl ${N>10?"r30":""}">${list}</ul><p>${foot2}</p>`)}
+function showClear(d){if(d==="all"){showEnding();return}
   const c=COS[d];popup(`<h2>${d}の だん クリア！</h2><p>あたらしい いしょう！</p><img src="${c.img||"img/c0.webp"}" class="${c.img?"":"sil"}" alt=""><p>しょうごう：${titleHTML()}</p>`)}
 
 /* ---------- ui wiring ---------- */
@@ -509,7 +526,7 @@ $("go").addEventListener("click",()=>G?stop():start("home"));
 $("go2").addEventListener("click",()=>G?stop():start("prac"));
 const openSheet=()=>{if(G)stop();renderDan();$("sheet").classList.add("on")};
 $("danbtn").onclick=openSheet;$("danbtn2").onclick=openSheet;
-$("sheet").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.dan=b.dataset.d==="all"?"all":+b.dataset.d;save();paint();if(view==="prac"){const f=fact(S.dan==="all"?2:S.dan,4);$("pq").textContent=`${f.d} × ${f.m}`;balls(f.d,f.m)}}$("sheet").classList.remove("on")});
+$("sheet").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.classList.contains("lock"))return;if(b){S.dan=b.dataset.d==="all"?"all":+b.dataset.d;save();paint();if(view==="prac"){const f=fact(S.dan==="all"?2:S.dan,4);$("pq").textContent=`${f.d} × ${f.m}`;balls(f.d,f.m)}}$("sheet").classList.remove("on")});
 $("name").addEventListener("input",e=>{S.name=e.target.value.trim();save();$("nm").textContent=S.name||"アイドル"});
 $("tempo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.bpm=+b.dataset.b;save();paint()});
 let testT=0;$("mtest").addEventListener("click",()=>{if(G)stop();$("mres").textContent="きいてるよ… なにか いってね";micStart();
@@ -525,7 +542,7 @@ $("logb").addEventListener("click",()=>{const txt=LOG.slice(-120).join("\n")||"�
   $("lcopy").onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$("lcopy").textContent="コピーしました",()=>$("lcopy").textContent="コピーできませんでした")};
   $("lclr").onclick=()=>{LOG=[];logW("--");$("pop").classList.remove("on")};$("lno").onclick=()=>$("pop").classList.remove("on")});
 function popupConfirm(){$("popin").innerHTML='<h2>リセットする？</h2><p>ファン・クリア・しょうごう・いしょうが ぜんぶ さいしょに もどります</p><button class="big" id="yes" style="background:#c0304a">けす</button><button class="lnk" id="no" style="color:#2b1257">やめる</button>';$("pop").classList.add("on");
-  $("yes").onclick=()=>{S={...S,rounds:{},fans:0,pend:{},weak:{},legend:false};lastRes=[];save();paint();$("pop").classList.remove("on")};$("no").onclick=()=>$("pop").classList.remove("on")}
+  $("yes").onclick=()=>{S={...S,dan:1,rounds:{},fans:0,pend:{},weak:{},legend:false};lastRes=[];save();paint();$("pop").classList.remove("on")};$("no").onclick=()=>$("pop").classList.remove("on")}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G)stop()});
 addEventListener("resize",()=>{if(view==="prac"&&G&&G.cur)balls(G.cur.d,G.cur.m)});
 if(framed||!SR)$("envwarn").innerHTML=`<div class="warn">${!SR?"この ブラウザでは こえが きけません。Android か パソコンの Chrome で ひらいてね。":"この がめんは わくの なかに ひらかれています。マイクが つかえない ときは、リンクを Chrome で じかに ひらいてね。"}</div>`;
