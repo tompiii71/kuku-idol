@@ -135,6 +135,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
 .pop img{max-height:34vh;width:auto;max-width:100%}
 .pop img.sil{filter:brightness(0) opacity(.5)}
 .pop p{margin:0;font-weight:800}
+.logp{width:100%;max-height:45vh;overflow:auto;text-align:left;font-size:12px;background:#f4f0fa;border-radius:10px;padding:8px;margin:0;white-space:pre-wrap}
 .rl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;width:100%;font-weight:800;font-size:15px}
 .rl li{display:flex;justify-content:space-between;padding:3px 8px;border-radius:8px;background:#fff3c4}
 .rl li.ng{background:#ffe0e6}
@@ -208,6 +209,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
     <div class="set">
       <div class="row"><label for="name">アイドルの なまえ</label><input id="name" maxlength="12" placeholder="なまえを いれてね" autocomplete="off"></div>
       <div class="row"><label>テンポ</label><div class="seg" id="tempo"><button data-b="96">ゆっくり</button><button data-b="120">ふつう</button><button data-b="140">はやい</button></div></div>
+      <div class="row"><label>こえの きろく（きこえた ことば）</label><div class="mic"><button id="logb">みる・コピー</button><span>うまく はんのう しない ときに おくってね</span></div></div>
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
@@ -326,9 +328,9 @@ function kanjiNum(s){return s.replace(/十(?=十)/g,"十 ").replace(/[〇零一�
 const HOMO={"銃":10,"重":10,"中":10,"従":10,"柔":10,"獣":10,"住":10,"汁":10,"位置":1,"荷":2,"似":2,"煮":2,"山":3,"産":3,"酸":3,"参":3,"氏":4,"死":4,"詩":4,"士":4,"誌":4,"後":5,"語":5,"碁":5,"誤":5,"呉":5,"録":6,"質":7,"鉢":8,"蜂":8,"区":9,"句":9,"苦":9,"C":4,"c":4,"Ｃ":4,"シー":4,"師":4,"史":4,"紙":4,"私":4,"四":4,"重視":14,"従事":14,"十四":14};
 function norm(s){s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/掛け/g,"かけ").replace(/[×x*]/g," かける ");
   const bare=s.replace(/[\s、。!！?？]|です|だよ$/g,"");if(bare in HOMO)s=String(HOMO[bare]);
-  s=kata2hira(kanjiNum(s));return s.replace(/[、。,.!！?？・ー\-＝=]/g," ").replace(/\s+/g," ").trim()}
+  s=kata2hira(kanjiNum(s)).replace(/([ゅょ])ー/g,"$1う").replace(/([おこそとのほもよろご])ー/g,"$1お");return s.replace(/[、。,.!！?？・ー\-＝=]/g," ").replace(/\s+/g," ").trim()}
 const U={1:["いち"],2:["に"],3:["さん"],4:["し","よん"],5:["ご"],6:["ろく"],7:["しち","なな"],8:["はち"],9:["く","きゅう"]};
-function forms(v){if(v===100)return["ひゃく"];if(v<10)return U[v];const t=Math.floor(v/10),u=v%10,T=t===1?["じゅう"]:U[t].map(x=>x+"じゅう");return u?T.flatMap(a=>U[u].map(b=>a+b)):T}
+function forms(v){if(v===100)return["ひゃく"];if(v===10)return["じゅう","とお","とう","じゅっ"];if(v<10)return U[v];const t=Math.floor(v/10),u=v%10,T=t===1?["じゅう"]:U[t].map(x=>x+"じゅう");return u?T.flatMap(a=>U[u].map(b=>a+b)):T}
 const MULTI={"市":[1,4],"し":[4],"シ":[4]};
 function matches(raw,f){const bare=raw.replace(/[\s、。!！?？]|です|だよ$/g,"");if(MULTI[bare]&&MULTI[bare].includes(f.v))return true;
   let s=norm(raw);if(!s)return false;
@@ -336,14 +338,14 @@ function matches(raw,f){const bare=raw.replace(/[\s、。!！?？]|です|だよ
   /* drop the question itself if it was heard first */
   let c=s.replace(/\s/g,"");
   for(const q of [kq,D+"かける"+M,D+M]){if(c===q)return false;if(c.startsWith(q)){c=c.slice(q.length);break}}
-  c=c.replace(/^(が|は|わ|=)/,"").replace(/(です|だよ|だ|！)$/,"");
+  c=c.replace(/^(=|が|わ)/,"").replace(/(です|だよ|だ|！)$/,"");
   if(c===V)return true;
   let toks=s.replace(new RegExp("^"+kq),"").match(/\d+/g)||[];
   if(toks[0]===D&&toks[1]===M)toks=toks.slice(2);else if(toks[0]===D+M)toks=toks.slice(1);else if(toks[0]===D+M+V)return true;
   if(toks.includes(V))return true;
-  const k=c.replace(/[^ぁ-ん]/g,"");if(!k)return false;
-  return forms(f.v).some(x=>k===x||(x.length>=3&&k.endsWith(x)&&k.length<=x.length+6)||k.endsWith("が"+x))}
-let rec=null,dict=null,micWant=false,micOK=null,sess=0,segs={},phrase=0,listen=null,onHeard=null;
+  const k0=c.replace(/[^ぁ-ん]/g,"");if(!k0)return false;
+  return [k0,k0.replace(/^は/,"")].some(k=>forms(f.v).some(x=>k===x||(x.length>=3&&k.endsWith(x)&&k.length<=x.length+6)||k.endsWith("が"+x)))}
+let micPause=false,rec=null,dict=null,micWant=false,micOK=null,sess=0,segs={},phrase=0,listen=null,onHeard=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,framed=(()=>{try{return window.top!==window}catch(e){return true}})();
 if(framed){(async()=>{try{dict=await window.claude?.use?.("dictation")}catch(e){dict=null}
   if(dict){dict.onPartial(({text})=>feed("d"+phrase,[text]));dict.onFinal(({text})=>{feed("d"+phrase,[text],true);phrase++});dict.onState(({state})=>{micOK=state==="listening"?true:micOK;pill()})}})()}
@@ -355,28 +357,40 @@ function micStart(){micWant=true;
     rec.onstart=()=>{micOK=true;sess++;pill()};
     rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];feed(sess+":"+i,[...r].map(a=>a.transcript),r.isFinal)}};
     rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){micOK=false;micWant=false;pill()}};
-    rec.onend=()=>{if(micWant)setTimeout(()=>{if(micWant)try{rec.start()}catch(e){}},120)}}
+    rec.onend=()=>{if(micWant&&!micPause)setTimeout(()=>{if(micWant&&!micPause)try{rec.start()}catch(e){}},80)}}
   try{rec.start()}catch(e){}}
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem("kukuIdol.log")||"[]")}catch(e){}
+let lastH="";
+function logW(x){LOG.push(x);if(LOG.length>300)LOG=LOG.slice(-300);try{localStorage.setItem("kukuIdol.log",JSON.stringify(LOG))}catch(e){}}
+function logQ(f){lastH="";logW(`▶ ${f.d}×${f.m}=${f.v}`)}
+function logH(t,fin){if(t===lastH)return;lastH=t;logW((fin?"  ・":"  … ")+t)}
 function micStop(){micWant=false;if(rec)try{rec.abort()}catch(e){}if(framed&&dict)try{dict.stop().catch(()=>{})}catch(e){}}
 const clock=()=>ctx?ctx.currentTime:performance.now()/1000;
 /* only words that start after the listening window opened count (the idol's own voice never does) */
-function feed(key,alts,fin){const now=clock();let s=segs[key];if(!s)s=segs[key]={base:"",last:""};
+let wrongT=0;
+/* a wrong number only counts if nothing better follows within ~1 s (children pause: 「じゅう…ご」) */
+function feed(key,alts,fin){const now=clock();if(listen&&alts[0])logH(alts.join(" / "),fin);let s=segs[key];if(!s)s=segs[key]={base:"",last:""};
   const t=alts[0]||"";
   if(!listen||now<listen.openAt+.45){s.base=t;s.last=t;if(onHeard&&!listen)onHeard(t);return}
   s.last=t;
   for(const a of alts){let p=0;while(p<a.length&&p<s.base.length&&a[p]===s.base[p])p++;const fresh=a.slice(p).trim();
     if(fresh&&listen&&matches(fresh,listen.f)){const L=listen;listen=null;L.ok(fresh);return}}
-  {let p=0;while(p<t.length&&p<s.base.length&&t[p]===s.base[p])p++;const fr=t.slice(p).trim();if(fin&&fr&&listen&&numberish(fr,listen.f)){const L=listen;wrong(L.f,fr);s.base=t;return}if(fr&&G){const h=$(G.mode==="prac"?"pheard":"heard");if(h)h.textContent="きこえた：「"+fr.slice(-12)+"」"}}
+  {let p=0;while(p<t.length&&p<s.base.length&&t[p]===s.base[p])p++;const fr=t.slice(p).trim();if(fin&&fr&&listen&&numberish(fr,listen.f)){const L=listen;s.base=t;clearTimeout(wrongT);wrongT=setTimeout(()=>{if(listen===L)wrong(L.f,fr)},1100)}if(fr&&G){const h=$(G.mode==="prac"?"pheard":"heard");if(h)h.textContent="きこえた：「"+fr.slice(-12)+"」"}}
   if(onHeard)onHeard(t)}
 function numberish(raw,f){let s=norm(raw);if(!s)return false;const D=String(f.d),M=String(f.m),kq=f.y.replace(/\s/g,"");let c=s.replace(/\s/g,"");
-  for(const q of [kq,D+"かける"+M,D+M]){if(c===q)return false;if(c.startsWith(q)){c=c.slice(q.length);break}}
-  if(/\d/.test(c))return true;const k=c.replace(/[^ぁ-ん]/g,"").replace(/^(が|は)/,"");if(!k)return false;
+  for(const q of [kq,D+"かける"+M,D+M]){if(c===q)return false;if(c.startsWith(q)){c=c.slice(q.length).replace(/^(が|は|わ)/,"");break}}
+  const V=String(f.v),dg=c.match(/\d+/g);if(dg)return !dg.every(x=>V.startsWith(x)||(+x%10===0&&Math.floor(f.v/10)*10===+x));const k=c.replace(/[^ぁ-ん]/g,"");if(!k)return false;
+  if(forms(f.v).some(x=>x.startsWith(k)))return false;/* still saying it (じゅう… ご) */
   for(let v=1;v<=100;v++)if(forms(v).includes(k))return true;return false}
-function wrong(f,heard){if(!G||G.cur!==f||f.ok||f.gaveUp)return;listen=null;G.listening=false;f.miss++;f.retry=true;f.wrongAt=ctx.currentTime;pill();
+function wrong(f,heard){if(!G||G.cur!==f||f.ok||f.gaveUp)return;logW("  ✕ "+heard);listen=null;G.listening=false;f.miss++;f.retry=true;f.wrongAt=ctx.currentTime;pill();
   const now=ctx.currentTime;osc(now,330,"triangle",.12,.25,2000,vox);osc(now+.12,262,"triangle",.12,.35,2000,vox);
   const r=$(G.mode==="prac"?"pres":"res");r.className="res miss";r.querySelector("b").textContent="おしい！";r.querySelector("span").textContent=`「${heard}」`;void r.offsetWidth;r.className="res miss pop";
   setTimeout(()=>{r.querySelector("b").textContent="◎せいかい！"},1700)}
-function openListen(f,at,ok){for(const k in segs)segs[k].base=segs[k].last;listen={f,openAt:at,ok}}
+/* native mic: off while the idol speaks, on again right after, so only the child is heard */
+const native=()=>!!rec&&!(framed&&dict);
+function micHush(){if(native()&&micWant){micPause=true;try{rec.abort()}catch(e){}}}
+function micWake(){if(native()&&micWant&&micPause){micPause=false;try{rec.start()}catch(e){}}}
+function openListen(f,at,ok){for(const k in segs)segs[k].base=segs[k].last;listen={f,openAt:at-(native()?.45:0),ok};micWake();logQ(f)}
 
 /* ---------- game loop ---------- */
 let G=null,timer=0,raf=0,events=[],lastRes=[];
@@ -408,10 +422,10 @@ function drums(t,spb,duck){const e=spb/2,[root,tri]=CH[G.chord%4];
   G.chord++}
 function ask(t,f,again){const prac=G.mode==="prac";
   say(f.k,t);const end=t+clipLen(f.k)+.12;
-  on(t,()=>{if(!G)return;G.listening=false;listen=null;pill();$("heard").textContent="";$("pheard").textContent="";
+  on(t,()=>{if(!G)return;G.listening=false;listen=null;micHush();pill();$("heard").textContent="";$("pheard").textContent="";
     if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ？</em>`;balls(f.d,f.m)}else{$("q").textContent=`${f.d} × ${f.m}`;$("yomi").textContent=f.y;$("stage").classList.remove("hide-q")}});
   on(end,()=>{if(!G||G.cur!==f)return;G.listening=true;pill();openListen(f,end,heard=>correct(f,heard))})}
-function correct(f,heard){if(!G||G.cur!==f||f.ok)return;f.ok=true;f.okAt=ctx.currentTime;G.listening=false;pill();const now=ctx.currentTime,prac=G.mode==="prac";
+function correct(f,heard){if(!G||G.cur!==f||f.ok)return;clearTimeout(wrongT);logW("  ◎ "+heard);f.ok=true;f.okAt=ctx.currentTime;G.listening=false;pill();const now=ctx.currentTime,prac=G.mode==="prac";
   shan(now);cheer(now+.05,false);mus.gain.setTargetAtTime(.55,now,.05);say(Math.random()<.5?"seikai":"sugoi",now+.25);
   const r=$(prac?"pres":"res");r.querySelector("span").textContent=`「${heard}」`;r.className="res";void r.offsetWidth;r.className="res pop";
   if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;return}
@@ -428,11 +442,11 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
     const c=G.cur;let duck=true;
     if(!c||c.ok&&t-c.okAt>.8||c.gaveUp){if(c&&c.ok)duck=false;
       if(G.mode==="home"&&G.res.length>=10){G.ending=true;mus.gain.setTargetAtTime(.55,t,.05);drums(t,spb,false);HOOK.forEach(([m,s,l])=>lead(t+s*spb/2,m+12,l*spb/2*.9,.08));on(t,()=>finishRound());continue}
-      if(!G.deck.length)G.deck=deck();const f=G.deck.pop();f.miss=0;f.wait=0;f.ok=false;f.gaveUp=false;f.retry=false;G.cur=f;ask(t,f);mus.gain.setTargetAtTime(.32,t+.4,.1)}
+      if(!G.deck.length)G.deck=deck();const f=G.deck.pop();f.miss=0;f.wait=0;f.ok=false;f.gaveUp=false;f.retry=false;G.cur=f;ask(t,f);mus.gain.setTargetAtTime(.16,t+.4,.1)}
     else if(c.ok){duck=false;mus.gain.setTargetAtTime(.55,t,.05)}
     else{let again=false;
       if(c.retry){if(t-c.wrongAt>.6){c.retry=false;again=true}}
-      else if(++c.wait>=2){c.miss++;again=true}
+      else if(++c.wait>=3){c.miss++;again=true}
       if(again){c.wait=0;listen=null;G.listening=false;
         if(c.miss>=2){c.gaveUp=true;if(G.mode==="home")G.res.push({f:c,ok:false});on(t,()=>{if(G){G.listening=false;pill();miss(c);paint()}})}
         else{say("again",t);ask(t+Math.max(.6,clipLen("again")+.1),c,true)}}}
@@ -473,6 +487,11 @@ $("tempo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 let testT=0;$("mtest").addEventListener("click",()=>{if(G)stop();$("mres").textContent="きいてるよ… なにか いってね";micStart();
   onHeard=t=>{if(t)$("mres").textContent="きこえた：「"+t+"」"};clearTimeout(testT);testT=setTimeout(()=>{micStop();onHeard=null;if(micOK===false)$("mres").textContent="マイクが つかえませんでした"},8000)});
 $("reset").addEventListener("click",()=>popupConfirm());
+$("logb").addEventListener("click",()=>{const txt=LOG.slice(-120).join("\n")||"まだ きろくが ありません";
+  $("popin").innerHTML='<h2>こえの きろく</h2><pre class="logp"></pre><button class="big" id="lcopy">コピー</button><button class="lnk" id="lclr" style="color:#2b1257">きろくを けす</button><button class="lnk" id="lno" style="color:#2b1257">とじる</button>';
+  $("popin").querySelector(".logp").textContent=txt;$("pop").classList.add("on");
+  $("lcopy").onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$("lcopy").textContent="コピーしました",()=>$("lcopy").textContent="コピーできませんでした")};
+  $("lclr").onclick=()=>{LOG=[];logW("--");$("pop").classList.remove("on")};$("lno").onclick=()=>$("pop").classList.remove("on")});
 function popupConfirm(){$("popin").innerHTML='<h2>リセットする？</h2><p>ファン・クリア・しょうごう・いしょうが ぜんぶ さいしょに もどります</p><button class="big" id="yes" style="background:#c0304a">けす</button><button class="lnk" id="no" style="color:#2b1257">やめる</button>';$("pop").classList.add("on");
   $("yes").onclick=()=>{S={...S,rounds:{},fans:0,pend:{},legend:false};lastRes=[];save();paint();$("pop").classList.remove("on")};$("no").onclick=()=>$("pop").classList.remove("on")}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G)stop()});
