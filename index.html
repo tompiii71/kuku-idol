@@ -346,7 +346,7 @@ function matches(raw,f){const bare=raw.replace(/[\s、。!！?？]|です|だよ
   if(toks.includes(V))return true;
   const k0=c.replace(/[^ぁ-ん]/g,"");if(!k0)return false;
   return [k0,k0.replace(/^は/,"")].some(k=>forms(f.v).some(x=>k===x||(x.length>=3&&k.endsWith(x)&&k.length<=x.length+6)||k.endsWith("が"+x)))}
-let micPause=false,rec=null,dict=null,micWant=false,micOK=null,sess=0,segs={},phrase=0,listen=null,onHeard=null;
+let micLive=false,micPause=false,rec=null,dict=null,micWant=false,micOK=null,sess=0,segs={},phrase=0,listen=null,onHeard=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,framed=(()=>{try{return window.top!==window}catch(e){return true}})();
 if(framed){(async()=>{try{dict=await window.claude?.use?.("dictation")}catch(e){dict=null}
   if(dict){dict.onPartial(({text})=>feed("d"+phrase,[text]));dict.onFinal(({text})=>{feed("d"+phrase,[text],true);phrase++});dict.onState(({state})=>{micOK=state==="listening"?true:micOK;pill()})}})()}
@@ -355,10 +355,10 @@ function micStart(){micWant=true;
   if(framed&&!SR){micOK=false;pill();return}
   if(!SR){micOK=false;pill();return}
   if(!rec){rec=new SR();rec.lang="ja-JP";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
-    rec.onstart=()=>{micOK=true;sess++;pill()};
+    rec.onstart=()=>{micOK=true;micLive=true;sess++;pill()};
     rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];feed(sess+":"+i,[...r].map(a=>a.transcript),r.isFinal)}};
     rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){micOK=false;micWant=false;pill()}};
-    rec.onend=()=>{if(micWant&&!micPause)setTimeout(()=>{if(micWant&&!micPause)try{rec.start()}catch(e){}},80)}}
+    rec.onend=()=>{micLive=false;if(micWant&&!micPause)setTimeout(()=>{if(micWant&&!micPause)try{rec.start()}catch(e){}},80)}}
   try{rec.start()}catch(e){}}
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem("kukuIdol.log")||"[]")}catch(e){}
 let lastH="";
@@ -390,7 +390,7 @@ function wrong(f,heard){if(!G||G.cur!==f||f.ok||f.gaveUp)return;logW("  ✕ "+he
 /* native mic: off while the idol speaks, on again right after, so only the child is heard */
 const native=()=>!!rec&&!(framed&&dict);
 function micHush(){if(native()&&micWant){micPause=true;try{rec.abort()}catch(e){}}}
-function micWake(){if(native()&&micWant&&micPause){micPause=false;try{rec.start()}catch(e){}}}
+function micWake(n=0){if(!(native()&&micWant))return;micPause=false;try{rec.start()}catch(e){/* still closing: try again shortly */if(n<6)setTimeout(()=>{if(listen&&!micPause&&!micLive)micWake(n+1)},150)}}
 function openListen(f,at,ok){for(const k in segs)segs[k].base=segs[k].last;listen={f,openAt:at-(native()?.45:0),ok};micWake();logQ(f)}
 
 /* ---------- game loop ---------- */
