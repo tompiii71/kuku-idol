@@ -332,7 +332,7 @@ function norm(s){s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)
 const U={1:["いち"],2:["に"],3:["さん"],4:["し","よん"],5:["ご"],6:["ろく"],7:["しち","なな"],8:["はち"],9:["く","きゅう"]};
 function forms(v){if(v===100)return["ひゃく"];if(v===10)return["じゅう","とお","とう","じゅっ"];if(v<10)return U[v];const t=Math.floor(v/10),u=v%10,T=t===1?["じゅう"]:U[t].map(x=>x+"じゅう");return u?T.flatMap(a=>U[u].map(b=>a+b)):T}
 /* words a child's number was actually heard as (from こえの きろく) */
-const MULTI={"市":[1,4],"し":[4],"シ":[4],"家":[1],"いえ":[1],"イエ":[1],"好き":[7],"すき":[7],"スキ":[7],"ロ":[6],"ろ":[6],"ログ":[6],"録":[6],"ひち":[7],"ヒチ":[7],"空":[9],"くう":[9],"クー":[9],"食う":[9],"九":[9],"四":[4],"死":[4],"詩":[4],"氏":[4]};
+const MULTI={"市":[1,4],"し":[4],"シ":[4],"家":[1],"いえ":[1],"イエ":[1],"好き":[7],"すき":[7],"スキ":[7],"ロ":[6],"ろ":[6],"ログ":[6],"録":[6],"ひち":[7],"ヒチ":[7],"空":[9],"くう":[9],"クー":[9],"食う":[9],"九":[9],"J":[10],"j":[10],"Ｊ":[10],"ジェイ":[10],"自":[10],"じ":[10],"ジ":[10],"中":[10],"C":[4,7],"c":[4,7],"Ｃ":[4,7],"シー":[4,7],"四":[4],"死":[4],"詩":[4],"氏":[4]};
 function matches(raw,f){const bare=raw.replace(/[\s、。!！?？]|です|だよ$/g,"");if(MULTI[bare]&&MULTI[bare].includes(f.v))return true;
   let s=norm(raw);if(!s)return false;
   const D=String(f.d),M=String(f.m),V=String(f.v),kq=f.y.replace(/\s/g,"");
@@ -356,15 +356,16 @@ function micStart(){micWant=true;
   if(framed&&!SR){micOK=false;pill();return}
   if(!SR){micOK=false;pill();return}
   if(!rec){rec=new SR();rec.lang="ja-JP";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
-    rec.onstart=()=>{micOK=true;micLive=true;sess++;pill()};
+    rec.onstart=()=>{micOK=true;micLive=true;sess++;pill();logM("on")};
     rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];feed(sess+":"+i,[...r].map(a=>a.transcript),r.isFinal)}};
-    rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){micOK=false;micWant=false;pill()}};
-    rec.onend=()=>{micLive=false;if(micWant&&!micPause)setTimeout(()=>{if(micWant&&!micPause)try{rec.start()}catch(e){}},80)}}
+    rec.onerror=e=>{logM("err "+e.error);if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){micOK=false;micWant=false;pill()}};
+    rec.onend=()=>{micLive=false;logM("off");if(micWant&&!micPause)setTimeout(()=>{if(micWant&&!micPause)try{rec.start()}catch(e){}},80)}}
   try{rec.start()}catch(e){}}
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem("kukuIdol.log")||"[]")}catch(e){}
 let lastH="";
 function logW(x){LOG.push(x);if(LOG.length>300)LOG=LOG.slice(-300);try{localStorage.setItem("kukuIdol.log",JSON.stringify(LOG))}catch(e){}}
-function logQ(f){lastH="";logW(`▶ ${f.d}×${f.m}=${f.v}`)}
+let qT=0;function logQ(f){lastH="";qT=clock();logW(`▶ ${f.d}×${f.m}=${f.v}`)}
+function logM(x){if(G)logW(`    [マイク ${x} ${(clock()-qT).toFixed(1)}]`)}
 function logH(t,fin){if(t===lastH)return;lastH=t;logW((fin?"  ・":"  … ")+t)}
 function micStop(){micWant=false;if(rec)try{rec.abort()}catch(e){}if(framed&&dict)try{dict.stop().catch(()=>{})}catch(e){}}
 const clock=()=>ctx?ctx.currentTime:performance.now()/1000;
