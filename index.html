@@ -331,7 +331,8 @@ function norm(s){s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)
   s=kata2hira(kanjiNum(s)).replace(/([ゅょ])ー/g,"$1う").replace(/([おこそとのほもよろご])ー/g,"$1お");return s.replace(/[、。,.!！?？・ー\-＝=]/g," ").replace(/\s+/g," ").trim()}
 const U={1:["いち"],2:["に"],3:["さん"],4:["し","よん"],5:["ご"],6:["ろく"],7:["しち","なな"],8:["はち"],9:["く","きゅう"]};
 function forms(v){if(v===100)return["ひゃく"];if(v===10)return["じゅう","とお","とう","じゅっ"];if(v<10)return U[v];const t=Math.floor(v/10),u=v%10,T=t===1?["じゅう"]:U[t].map(x=>x+"じゅう");return u?T.flatMap(a=>U[u].map(b=>a+b)):T}
-const MULTI={"市":[1,4],"し":[4],"シ":[4]};
+/* words a child's number was actually heard as (from こえの きろく) */
+const MULTI={"市":[1,4],"し":[4],"シ":[4],"家":[1],"いえ":[1],"イエ":[1],"好き":[7],"すき":[7],"スキ":[7],"ロ":[6],"ろ":[6],"ログ":[6],"録":[6]};
 function matches(raw,f){const bare=raw.replace(/[\s、。!！?？]|です|だよ$/g,"");if(MULTI[bare]&&MULTI[bare].includes(f.v))return true;
   let s=norm(raw);if(!s)return false;
   const D=String(f.d),M=String(f.m),V=String(f.v),kq=f.y.replace(/\s/g,"");
