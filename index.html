@@ -97,6 +97,7 @@ main{position:relative}
 .cc b{font-size:11px;white-space:nowrap}
 .cc.now{border-color:var(--sun);background:#ffd23f22}
 .ctitle{font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cfan{margin-left:auto;font-weight:800}.cfan b{color:var(--sun);font-size:17px}
 /* settings */
 .set{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
 .row{background:#ffffff14;border-radius:16px;padding:10px 12px}
@@ -109,6 +110,7 @@ main{position:relative}
 .mic button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--aqua);color:var(--dark);font-weight:800;white-space:nowrap}
 .mic span{font-size:14px;overflow:hidden;text-overflow:ellipsis}
 .small{font-size:11px;opacity:.65;margin-top:auto;line-height:1.5}
+.rst{min-height:48px;border-radius:14px;background:#ffffff14;border:2px solid #ff8fa8;color:#ffb3c4;font-weight:800;font-size:15px}
 .lnk{font-size:13px;text-decoration:underline;opacity:.8;min-height:44px}
 /* tabs */
 nav{display:grid;grid-template-columns:repeat(4,1fr);background:#1c0b3d;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
@@ -198,7 +200,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
   </section>
 
   <section class="view" id="v-cos">
-    <div class="ctitle"><span>いまの しょうごう</span><span class="ttl" id="ttl2"></span></div>
+    <div class="ctitle"><span>いまの しょうごう</span><span class="ttl" id="ttl2"></span><span class="cfan">ファン <b id="fan2">0にん</b></span></div>
     <div class="cgrid" id="cgrid"></div>
   </section>
 
@@ -208,7 +210,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>テンポ</label><div class="seg" id="tempo"><button data-b="96">ゆっくり</button><button data-b="120">ふつう</button><button data-b="140">はやい</button></div></div>
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
-      <button class="lnk" id="reset">きろくを ぜんぶ けす</button>
+      <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
       <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。</div>
     </div>
   </section>
@@ -236,8 +238,8 @@ const LEGEND="<ruby>伝説<rt>でんせつ</rt></ruby>のアイドル";
 const COS=[{n:"ふだんぎ",img:"img/c0.webp"},{n:"ピンクリボン",img:"img/c1.webp"},{n:"マリンセーラー",img:"img/c2.webp"},{n:"サンシャイン",img:"img/c3.webp"},{c:"#b14dff"},{c:"#1fd6a0"},{c:"#ff8a2b"},{c:"#ff3b5c"},{c:"#9aa7ff"},{c:"#d8dde8"}];
 /* ---------- state ---------- */
 const KEY="kukuIdol.v1";
-let S={name:"",bpm:120,dan:1,rounds:{},part:{},fans:0,legend:false};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S={...S,...s}}catch(e){}
+let S={name:"",bpm:120,dan:1,rounds:{},fans:0,pend:{},legend:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S={...S,...s};S.pend=S.pend||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cleared=()=>{let n=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10)n++;return n};
 const titleHTML=()=>S.legend?LEGEND:TITLES[cleared()];
@@ -245,15 +247,19 @@ const stageCos=()=>{let c=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10&&COS[d]
 const danName=d=>d==="all"?"ぜんぶの だん":`${d}の だん`;
 
 /* ---------- render ---------- */
-function crowdSVG(n){const cols=["#ff4f9a","#5fd6ff","#ffd23f","#b14dff","#7dffb0"];let s="";
-  for(let i=0;i<n;i++){const row=i%3,x=4+((i*23+row*7)%92),y=[17,22,27][row],c=cols[i%5],dl=(i*0.13)%1;
-    s+=`<g transform="translate(${x} ${y})"><g class="st" style="animation-delay:-${dl}s"><rect x="2" y="-13" width="1.1" height="10" rx=".5" fill="${c}"/><rect x="1.5" y="-13.5" width="2.1" height="5" rx="1" fill="${c}" opacity=".35"/></g><circle cx="0" cy="0" r="2.6" fill="#140828"/><rect x="-3.6" y="2" width="7.2" height="9" rx="3" fill="#140828"/></g>`}
+function crowdSVG(n){const cols=["#ff4f9a","#5fd6ff","#ffd23f","#b14dff","#7dffb0"];const L=[];let s="";
+  for(let i=n-1;i>=0;i--){const row=Math.floor(i/15)%4,x=5+(((i%15)*7+row*3)%15)*6.3+(row%2)*3,y=[20,16,12,8][row],c=cols[i%5],dl=(i*0.13)%1;
+    s+=`<g transform="translate(${x} ${y})"><g class="st" style="animation-delay:-${dl}s"><rect x="2" y="-13" width="1.1" height="10" rx=".5" fill="${c}"/><rect x="1.5" y="-13.5" width="2.1" height="5" rx="1" fill="${c}" opacity=".35"/></g><circle cx="0" cy="0" r="2.6" fill="#140828"/><rect x="-3.6" y="2" width="7.2" height="9" rx="3" fill="#140828"/></g>`;L.push([y,s]);s=""}
+  s=L.sort((p,q)=>p[0]-q[0]).map(x=>x[1]).join("");
   return `<svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMax slice">${s}</svg>`}
-const crowdN=()=>Math.min(40,3+Math.floor(Math.sqrt(S.fans)*2.2));
+/* one silhouette per fan (starts at 0), up to 60 on stage */
+/* fans cheering now = settled fans + fans gained in this 段 (they settle when the 段 is cleared) */
+const nowFans=()=>S.fans+(S.pend[S.dan]||0);
+const crowdN=()=>Math.min(60,nowFans());
 let lastCrowd=-1;
 function paint(){
   $("nm").textContent=S.name||"アイドル";$("ttl").innerHTML=titleHTML();$("ttl2").innerHTML=titleHTML();
-  $("fan").textContent=`ファン ${S.fans}にん`;
+  $("fan").textContent=`ファン ${nowFans()}にん`;$("fan2").textContent=`${S.fans}にん`;
   const n=crowdN();if(n!==lastCrowd){$("crowd").innerHTML=crowdSVG(n);lastCrowd=n}
   const c=COS[stageCos()];if(!$("idol").src.endsWith(c.img))$("idol").src=c.img;
   const d=S.dan,r=S.rounds[d]||0,RS=G?G.res:lastRes;
@@ -411,7 +417,7 @@ function correct(f,heard){if(!G||G.cur!==f||f.ok)return;f.ok=true;f.okAt=ctx.cur
   if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;return}
   $("stage").classList.add("hide-q");$("idol").classList.remove("hop");void $("idol").offsetWidth;$("idol").classList.add("hop");
   $("crowd").classList.add("cheer");setTimeout(()=>$("crowd").classList.remove("cheer"),1500);
-  S.fans+=1+(Math.random()*3|0);save();G.res.push({f,ok:true});paint()}
+  S.pend[S.dan]=(S.pend[S.dan]||0)+1+(Math.random()*3|0);save();G.res.push({f,ok:true});paint()}
 function miss(f){const prac=G.mode==="prac",r=$(prac?"pres":"res");r.className="res miss";r.querySelector("b").textContent=`こたえは ${f.v}`;r.querySelector("span").textContent=f.y;void r.offsetWidth;r.className="res miss pop";
   setTimeout(()=>{r.querySelector("b").textContent="◎せいかい！"},1700);if(prac)$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;else $("stage").classList.add("hide-q")}
 function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
@@ -434,7 +440,7 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
 function finishRound(){if(!G)return;const d=S.dan,prac=G.mode==="prac",res=G.res.slice(),n=res.filter(x=>x.ok).length,all=n===10,t=ctx.currentTime;
   let clearNow=false,r=0;
   if(all){const L=LIVE[Math.random()*LIVE.length|0];cheer(t,true);say(L[0],t+1.1);change(L[1]);
-    if(!prac){const before=S.rounds[d]||0;S.rounds[d]=before+1;r=S.rounds[d];clearNow=before<10&&r>=10;if(clearNow&&d==="all")S.legend=true;save()}}
+    if(!prac){const before=S.rounds[d]||0;S.rounds[d]=before+1;r=S.rounds[d];clearNow=before<10&&r>=10;if(clearNow){S.fans+=S.pend[d]||0;S.pend[d]=0;if(d==="all")S.legend=true}save()}}
   else{cheer(t,false);say(n>=7?"sugoi":"ganbare",t+.4)}
   setTimeout(()=>{stop();if(clearNow){say("clear",ctx.currentTime);cheer(ctx.currentTime,true);showClear(d)}else showResult(res,prac,all,r,d)},all?3800:1600)}
 const LIVE=[["live1","さいこうの<br>ライブだったね！"],["live2","みんな<br>ありがとー！"],["live3","こえ ちゃんと<br>とどいたよ！"],["live4","きょうも<br>きらきら できたね！"],["live5","また<br>あいに きてね！"]];
@@ -467,8 +473,8 @@ $("tempo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 let testT=0;$("mtest").addEventListener("click",()=>{if(G)stop();$("mres").textContent="きいてるよ… なにか いってね";micStart();
   onHeard=t=>{if(t)$("mres").textContent="きこえた：「"+t+"」"};clearTimeout(testT);testT=setTimeout(()=>{micStop();onHeard=null;if(micOK===false)$("mres").textContent="マイクが つかえませんでした"},8000)});
 $("reset").addEventListener("click",()=>popupConfirm());
-function popupConfirm(){$("popin").innerHTML='<h2>きろくを けす？</h2><p>ファン・クリア・いしょうが さいしょに もどります</p><button class="big" id="yes" style="background:#c0304a">けす</button><button class="lnk" id="no" style="color:#2b1257">やめる</button>';$("pop").classList.add("on");
-  $("yes").onclick=()=>{S={...S,rounds:{},part:{},fans:0,legend:false};save();paint();$("pop").classList.remove("on")};$("no").onclick=()=>$("pop").classList.remove("on")}
+function popupConfirm(){$("popin").innerHTML='<h2>リセットする？</h2><p>ファン・クリア・しょうごう・いしょうが ぜんぶ さいしょに もどります</p><button class="big" id="yes" style="background:#c0304a">けす</button><button class="lnk" id="no" style="color:#2b1257">やめる</button>';$("pop").classList.add("on");
+  $("yes").onclick=()=>{S={...S,rounds:{},fans:0,pend:{},legend:false};lastRes=[];save();paint();$("pop").classList.remove("on")};$("no").onclick=()=>$("pop").classList.remove("on")}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G)stop()});
 addEventListener("resize",()=>{if(view==="prac"&&G&&G.cur)balls(G.cur.d,G.cur.m)});
 if(framed||!SR)$("envwarn").innerHTML=`<div class="warn">${!SR?"この ブラウザでは こえが きけません。Android か パソコンの Chrome で ひらいてね。":"この がめんは わくの なかに ひらかれています。マイクが つかえない ときは、リンクを Chrome で じかに ひらいてね。"}</div>`;
