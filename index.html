@@ -40,7 +40,7 @@ main{position:relative}
  linear-gradient(#3d1878,#24104a 70%,#1a0b36)}
 .stage::before{content:"";position:absolute;left:-10%;right:40%;top:-20%;height:90%;background:conic-gradient(from 170deg at 50% 0,transparent 0 10deg,#fff1 12deg 22deg,transparent 24deg 36deg,#fff1 38deg 46deg,transparent 48deg);pointer-events:none}
 .floor{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(#ffffff10,#0004);border-top:2px solid #ffffff22}
-.idol{position:absolute;left:1%;bottom:17%;height:81%;width:auto;max-width:56%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 12px #0006);transition:transform .3s}
+.idol{position:absolute;left:50%;translate:-50% 0;bottom:16%;height:52%;width:auto;max-width:70%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 12px #0006);transition:transform .3s}
 .idol.hop{animation:hop .5s}
 @keyframes hop{40%{transform:translateY(-6%)}}
 .crowd{position:absolute;left:0;right:0;bottom:0;height:22%;pointer-events:none}
@@ -48,17 +48,19 @@ main{position:relative}
 .crowd .st{transform-origin:50% 100%;transform-box:fill-box;animation:sway 1s ease-in-out infinite alternate}
 .crowd.cheer .st{animation-duration:.25s}
 @keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-.qcard{position:absolute;right:3%;top:6%;width:47%;background:var(--card);color:var(--dark);border-radius:20px;padding:10px 8px 12px;text-align:center;box-shadow:0 6px 0 #0003}
+.qcard{position:absolute;left:3%;right:3%;top:3%;background:var(--card);color:var(--dark);border-radius:20px;padding:8px 14px 12px;text-align:center;box-shadow:0 6px 0 #0003;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 14px}
+.qcard .qdan{grid-column:1/-1;text-align:left}
+.side{display:flex;flex-direction:column;align-items:center;min-width:0}
 .qdan{font-size:13px;font-weight:800;color:var(--pink)}
-.q{font-weight:800;font-size:clamp(34px,11vw,54px);line-height:1.1;white-space:nowrap}
-.yomi{font-size:15px;font-weight:800;color:#7a4bd6;min-height:21px}
+.q{font-weight:800;font-size:clamp(46px,15vw,76px);line-height:1.1;white-space:nowrap}
+.yomi{font-size:20px;font-weight:800;color:#7a4bd6;min-height:21px}
 .pill{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 10px;border-radius:99px;background:#eee;color:#666;font-size:13px;max-width:100%;font-weight:800;white-space:nowrap}
-.heard{font-size:11px;color:#8a7aa8;min-height:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heard{font-size:15px;font-weight:800;color:#8a7aa8;min-height:20px;max-width:100%;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill svg{width:16px;height:16px}
 .pill.go{background:var(--pink);color:#fff;animation:pulse .8s infinite alternate}
 .pill.off{background:#ffe0e0;color:#c0304a}
 @keyframes pulse{to{transform:scale(1.07)}}
-.res{position:absolute;right:2%;top:4%;width:50%;text-align:center;pointer-events:none;opacity:0}
+.res{position:absolute;left:3%;right:3%;top:5%;text-align:center;pointer-events:none;opacity:0}
 .res.pop{animation:resp 1.6s forwards}
 .res b{display:block;font-size:clamp(34px,10.5vw,52px);font-weight:800;color:var(--sun);text-shadow:0 3px 0 var(--pink),0 0 18px #ff4f9a;white-space:nowrap}
 .res span{display:inline-block;margin-top:6px;background:#fff;color:var(--dark);font-weight:800;font-size:22px;padding:4px 14px;border-radius:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -66,7 +68,7 @@ main{position:relative}
 @keyframes resp{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.12)}22%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 .stage.hide-q .qcard{visibility:hidden}
 /* info + controls */
-.info{display:flex;align-items:center;gap:10px;padding:0 4px;font-size:14px;font-weight:800}
+.info{display:flex;align-items:center;gap:10px;padding:0 4px;font-size:14px;font-weight:800;white-space:nowrap}
 .dots{display:flex;gap:4px;margin-left:auto}
 .dots i{width:13px;height:13px;border-radius:50%;background:#ffffff30}
 .dots i.on{background:var(--sun);box-shadow:0 0 8px var(--sun)}
@@ -153,7 +155,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
 .rain{position:absolute;inset:0;background:linear-gradient(120deg,#ff4f9a55,#ffd23f55,#5fd6ff55,#b14dff55);animation:rain 2.4s forwards}
 @keyframes rain{0%,100%{opacity:0}20%,70%{opacity:1}}
 .warn{background:#ffe0e0;color:#a01c3a;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800}
-@media (max-height:620px){.q{font-size:34px}.big,.chip{min-height:50px}header{padding:4px 12px}.qcard{padding:6px}}
+@media (max-height:620px){.q{font-size:42px}.idol{height:46%}.big,.chip{min-height:50px}header{padding:4px 12px}.qcard{padding:6px}}
 @media (prefers-reduced-motion:reduce){.crowd .st,.pill.go{animation:none}}
 </style>
 </head>
@@ -173,9 +175,11 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="qcard" id="qcard">
         <div class="qdan" id="qdan">1の だん</div>
         <div class="q" id="q">♪</div>
-        <div class="yomi" id="yomi"></div>
-        <div class="pill" id="pill">スタートを おしてね</div>
-        <div class="heard" id="heard"></div>
+        <div class="side">
+          <div class="yomi" id="yomi"></div>
+          <div class="pill" id="pill">スタートを おしてね</div>
+          <div class="heard" id="heard"></div>
+        </div>
       </div>
       <div class="res" id="res"><b>◎せいかい！</b><span></span></div>
     </div>
@@ -215,7 +219,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-f</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-g</div>
     </div>
   </section>
 </main>
