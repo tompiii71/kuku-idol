@@ -196,7 +196,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
     </div>
     <div class="ctl">
       <button class="chip" id="danbtn2"><small>だんを えらぶ</small><span>1の だん</span></button>
-      <button class="big" id="go2">れんしゅう スタート</button>
+      <button class="big" id="go2">おぼえる スタート</button>
     </div>
   </section>
 
@@ -213,7 +213,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-d</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-e</div>
     </div>
   </section>
 </main>
@@ -296,6 +296,7 @@ function initAudio(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAu
   mus=ctx.createGain();mus.gain.value=.55;mus.connect(comp);vox=ctx.createGain();vox.gain.value=1;vox.connect(comp);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const n=noiseBuf.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;
   const keys=[];for(let d=1;d<=9;d++){for(let m=1;m<=10;m++)keys.push(`q${d}_${m}`);keys.push("d"+d)}
+  for(let d=1;d<=9;d++)for(let m=1;m<=10;m++)keys.push("a"+d*m);
   keys.push("seikai","sugoi","ikuyo","again","clear","zenbu","ganbare","live1","live2","live3","live4","live5");
   keys.forEach(k=>fetch("v/"+k+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ng)=>ctx.decodeAudioData(b,ok,ng))).then(b=>BUF[k]=b).catch(()=>{}))}
 const mtof=m=>440*2**((m-69)/12);
@@ -332,6 +333,8 @@ function norm(s){s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)
 const U={1:["いち"],2:["に"],3:["さん"],4:["し","よん"],5:["ご"],6:["ろく"],7:["しち","なな"],8:["はち"],9:["く","きゅう"]};
 function forms(v){if(v===100)return["ひゃく"];if(v===10)return["じゅう","とお","とう","じゅっ"];if(v<10)return U[v];const t=Math.floor(v/10),u=v%10,T=t===1?["じゅう"]:U[t].map(x=>x+"じゅう");return u?T.flatMap(a=>U[u].map(b=>a+b)):T}
 /* words a child's number was actually heard as (from こえの きろく) */
+const AU={1:"いち",2:"に",3:"さん",4:"し",5:"ご",6:"ろく",7:"しち",8:"はち",9:"く"},AT={1:"じゅう",2:"にじゅう",3:"さんじゅう",4:"しじゅう",5:"ごじゅう",6:"ろくじゅう",7:"しちじゅう",8:"はちじゅう",9:"きゅうじゅう"};
+const AY=v=>v===100?"ひゃく":(AT[Math.floor(v/10)]||"")+(AU[v%10]||"");
 const MULTI={"市":[1,4],"し":[4],"シ":[4],"家":[1],"いえ":[1],"イエ":[1],"好き":[7],"すき":[7],"スキ":[7],"ロ":[6],"ろ":[6],"ログ":[6],"録":[6],"ひち":[7],"ヒチ":[7],"空":[9],"くう":[9],"クー":[9],"食う":[9],"九":[9],"け":[9],"ケ":[9],"K":[9],"k":[9],"KK":[9],"ＫＫ":[9],"Ｋ":[9],"ケー":[9],"けい":[9],"て":[9],"テ":[9],"J":[10],"j":[10],"Ｊ":[10],"ジェイ":[10],"自":[10],"じ":[10],"ジ":[10],"中":[10],"C":[4,7],"c":[4,7],"Ｃ":[4,7],"シー":[4,7],"四":[4],"死":[4],"詩":[4],"氏":[4]};
 function matches(raw,f){const bare=raw.replace(/[\s、。!！?？]|です|だよ$/g,"");if(MULTI[bare]&&MULTI[bare].includes(f.v))return true;
   let s=norm(raw);if(!s)return false;
@@ -410,13 +413,13 @@ function deck(){const ds=S.dan==="all"?[1,2,3,4,5,6,7,8,9]:[S.dan],a=[];ds.forEa
   if(ordered())return a.reverse();
   for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function start(mode){if(G)stop();
-  micStart();initAudio();ctx.resume();mus.gain.cancelScheduledValues(0);mus.gain.value=.55;
+  if(mode==="home")micStart();initAudio();ctx.resume();mus.gain.cancelScheduledValues(0);mus.gain.value=.55;
   G={mode,res:[],deck:[],cur:null,bar:0,next:ctx.currentTime+.2,intro:true,listening:false,done:false,chord:0};
   $(mode==="prac"?"go2":"go").textContent="ストップ";$(mode==="prac"?"go2":"go").classList.add("stop");
   timer=setInterval(tick,25);tick();cancelAnimationFrame(raf);loop();pill()}
 function stop(){if(!G)return;const m=G.mode;if(m==="home")lastRes=G.res;G=null;listen=null;micStop();clearInterval(timer);cancelAnimationFrame(raf);events=[];
   if(ctx){mus.gain.setTargetAtTime(0,ctx.currentTime,.03)}
-  $("go").textContent="スタート！";$("go2").textContent="れんしゅう スタート";$("go").classList.remove("stop");$("go2").classList.remove("stop");
+  $("go").textContent="スタート！";$("go2").textContent="おぼえる スタート";$("go").classList.remove("stop");$("go2").classList.remove("stop");
   $("q").textContent="♪";$("yomi").textContent="";pill();paint()}
 function loop(){const now=ctx.currentTime;events=events.filter(e=>{if(e.t<=now+.02){e.fn();return false}return true});raf=requestAnimationFrame(loop)}
 function drums(t,spb,duck){const e=spb/2,[root,tri]=CH[G.chord%4];
@@ -442,6 +445,12 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
     if(G.intro){G.intro=false;drums(t,spb,false);const dk=S.dan==="all"?"zenbu":"d"+S.dan;say(dk,t);say("ikuyo",t+2*spb);
       HOOK.forEach(([m,s,l])=>lead(t+s*spb/2,m,l*spb/2*.9,.07));on(t,()=>{if(G&&G.mode==="home"){$("q").textContent=danName(S.dan);$("yomi").textContent="いくよー！"}});continue}
     if(G.ending){G.next=Infinity;break}
+    if(G.mode==="prac"){/* おぼえるモード: the idol says the question, then the answer */
+      if(!G.deck.length)G.deck=deck();const f=G.deck.pop();G.cur=f;const ta=Math.max(t+2*spb,t+clipLen(f.k)+.25);
+      say(f.k,t);say("a"+f.v,ta);mus.gain.setTargetAtTime(.4,t,.05);
+      on(t,()=>{if(!G)return;$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ？</em>`;balls(f.d,f.m);$("ppill").className="pill";$("ppill").textContent=f.y});
+      on(ta,()=>{if(!G)return;$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;$("ppill").className="pill go";$("ppill").textContent=f.y+" "+AY(f.v)});
+      drums(t,spb,false);continue}
     const c=G.cur;let duck=true;
     if(!c||c.ok&&t-c.okAt>.8||c.gaveUp){if(c&&c.ok)duck=false;
       if(G.mode==="home"&&G.res.length>=10){G.ending=true;mus.gain.setTargetAtTime(.55,t,.05);drums(t,spb,false);HOOK.forEach(([m,s,l])=>lead(t+s*spb/2,m+12,l*spb/2*.9,.08));on(t,()=>finishRound());continue}
