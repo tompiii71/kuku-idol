@@ -234,7 +234,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-i</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-a</div>
     </div>
   </section>
 </main>
@@ -261,7 +261,7 @@ const LEGEND="<ruby>伝説<rt>でんせつ</rt></ruby>のアイドル";
 const COS=Array.from({length:10},(_,i)=>({img:`img/f/f0${i}.webp`})),LEGEND_COS={img:"img/f/f10.webp"};
 /* 素材の切りかえ設定：背景は段ごと、観客はファン数、エフェクトは強さ・時間を調整できる */
 const BG={1:"b01",2:"b01",3:"b01",4:"b03",5:"b03",6:"b03",7:"b02",8:"b02",9:"b02",all:"b02"};
-const AUD=[[1,"c01"],[300,"c02"],[1000,"c03"]];/* ファン数がこれ以上でこの絵 */
+const AUD=[[1,"c03"]];/* ファン数がこれ以上でこの絵 */
 const FX={on:true,correctN:3,correctDur:1.2,correctSize:84,clearN:8,clearDur:3.2,clearSize:96};
 ["e01","e02","e03"].forEach(k=>{const i=new Image();i.src=`img/fx/${k}.webp`});
 /* ---------- state ---------- */
