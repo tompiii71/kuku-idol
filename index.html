@@ -43,6 +43,15 @@ main{position:relative}
 .idol{position:absolute;left:50%;translate:-50% 0;bottom:16%;height:52%;width:auto;max-width:70%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 12px #0006);transition:transform .3s}
 .idol.hop{animation:hop .5s}
 @keyframes hop{40%{transform:translateY(-6%)}}
+.stage.bg{background:var(--bgi) center bottom/cover no-repeat}
+.stage.bg::before,.stage.bg .floor{display:none}
+.aud{position:absolute;left:0;right:0;bottom:0;height:20%;width:100%;object-fit:cover;object-position:center 40%;pointer-events:none;display:none;border-top:2px solid #ffffff55;transform-origin:50% 100%}
+.aud.on{display:block}.stage.au .idol{bottom:17%}.aud.cheer{animation:aud .25s 6 alternate}
+@keyframes aud{to{transform:translateY(-4%)}}
+.fxi{position:absolute;pointer-events:none;z-index:26;width:var(--sz);height:var(--sz);margin:calc(var(--sz)/-2) 0 0 calc(var(--sz)/-2);animation:fxpop var(--dur) ease-out forwards}
+@keyframes fxpop{0%{transform:scale(.2) rotate(-10deg);opacity:0}20%{transform:scale(1.05);opacity:1}100%{transform:translateY(-60px) scale(.9) rotate(8deg);opacity:0}}
+.fxc{position:absolute;top:-30%;pointer-events:none;width:var(--sz);animation:fxfall var(--dur) linear forwards}
+@keyframes fxfall{to{transform:translate(var(--dx),150vh) rotate(200deg)}}
 .crowd{position:absolute;left:0;right:0;bottom:0;height:22%;pointer-events:none}
 .crowd svg{width:100%;height:100%;display:block}
 .crowd .st{transform-origin:50% 100%;transform-box:fill-box;animation:sway 1s ease-in-out infinite alternate}
@@ -95,7 +104,7 @@ main{position:relative}
 .balls svg{position:absolute;inset:0;width:100%;height:100%}
 .pbox .res{right:0;left:30%;width:auto;top:auto;bottom:30%}
 /* costumes */
-.cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+.cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}
 .cc{position:relative;border-radius:14px;background:#ffffff14;border:2px solid #ffffff22;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:3px 2px 4px;overflow:hidden}
 .cc img{flex:1;min-height:0;width:100%;object-fit:contain}
 .cc.lock img{filter:brightness(0) opacity(.45)}
@@ -175,7 +184,8 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
   <section class="view on" id="v-home">
     <div class="stage" id="stage">
       <div class="floor"></div>
-      <img class="idol" id="idol" src="img/c0.webp" alt="アイドル">
+      <img class="idol" id="idol" src="img/f/f00.webp" alt="アイドル">
+      <img class="aud" id="aud" alt="">
       <div class="crowd" id="crowd"></div>
       <div class="qcard" id="qcard">
         <div class="qdan" id="qdan">1の だん</div>
@@ -197,7 +207,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
 
   <section class="view" id="v-prac">
     <div class="pbox">
-      <img class="pi" src="img/c0.webp" alt="ふだんぎの アイドル">
+      <img class="pi" src="img/f/f00.webp" alt="ふだんぎの アイドル">
       <div class="pright">
         <div class="pq" id="pq">2 × 4</div>
         <div class="pp"><span class="pill" id="ppill">スタートを おしてね</span><div class="heard" id="pheard"></div></div>
@@ -224,7 +234,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-h</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-i</div>
     </div>
   </section>
 </main>
@@ -248,7 +258,12 @@ const DANY=["","いち","に","さん","よん","ご","ろく","なな","はち"
 const fact=(d,m)=>({d,m,v:d*m,y:m===10?DANY[d]+" かける じゅう":YOMI[d].split(" ")[m-1],k:`q${d}_${m}`});
 const TITLES=["アイドルのたまご","<ruby>下積<rt>したづ</rt></ruby>みアイドル","まちの にんきもの","ライブハウスの スター","うわさの アイドル","にんき アイドル","テレビの アイドル","トップ アイドル","スーパー アイドル","グランプリ アイドル"];
 const LEGEND="<ruby>伝説<rt>でんせつ</rt></ruby>のアイドル";
-const COS=[{n:"ふだんぎ",img:"img/c0.webp"},{n:"ピンクリボン",img:"img/c1.webp"},{n:"マリンセーラー",img:"img/c2.webp"},{n:"サンシャイン",img:"img/c3.webp"},{c:"#b14dff"},{c:"#1fd6a0"},{c:"#ff8a2b"},{c:"#ff3b5c"},{c:"#9aa7ff"},{c:"#d8dde8"}];
+const COS=Array.from({length:10},(_,i)=>({img:`img/f/f0${i}.webp`})),LEGEND_COS={img:"img/f/f10.webp"};
+/* 素材の切りかえ設定：背景は段ごと、観客はファン数、エフェクトは強さ・時間を調整できる */
+const BG={1:"b01",2:"b01",3:"b01",4:"b03",5:"b03",6:"b03",7:"b02",8:"b02",9:"b02",all:"b02"};
+const AUD=[[1,"c01"],[300,"c02"],[1000,"c03"]];/* ファン数がこれ以上でこの絵 */
+const FX={on:true,correctN:3,correctDur:1.2,correctSize:84,clearN:8,clearDur:3.2,clearSize:96};
+["e01","e02","e03"].forEach(k=>{const i=new Image();i.src=`img/fx/${k}.webp`});
 /* ---------- state ---------- */
 const KEY="kukuIdol.v1";
 let S={name:"",bpm:120,dan:1,rounds:{},fans:0,pend:{},weak:{},legend:false};
@@ -257,7 +272,8 @@ if(S.dan==="all"&&!(()=>{for(let d=1;d<=9;d++)if((S.rounds[d]||0)<10)return fals
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cleared=()=>{let n=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10)n++;return n};
 const titleHTML=()=>S.legend?LEGEND:TITLES[cleared()];
-const stageCos=()=>{let c=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10&&COS[d].img)c=d;return c};
+const stageCos=()=>{let c=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10)c=d;return c};
+const stageImg=()=>S.legend?LEGEND_COS.img:COS[stageCos()].img;
 const QN=()=>S.dan==="all"?30:10;
 const allOpen=()=>cleared()>=9;
 const danName=d=>d==="all"?"ぜんぶの だん":`${d}の だん`;
@@ -276,8 +292,9 @@ let lastCrowd=-1;
 function paint(){
   $("nm").textContent=S.name||"アイドル";$("ttl").innerHTML=titleHTML();$("ttl2").innerHTML=titleHTML();
   $("fan").textContent=`ファン ${nowFans()}にん`;$("fan2").textContent=`${S.fans}にん`;
-  const n=crowdN();if(n!==lastCrowd){$("crowd").innerHTML=crowdSVG(n);lastCrowd=n}
-  const c=COS[stageCos()];if(!$("idol").src.endsWith(c.img))$("idol").src=c.img;
+    const im=stageImg();if(!$("idol").src.endsWith(im))$("idol").src=im;
+  const st=$("stage");st.classList.add("bg");st.style.setProperty("--bgi",`url(img/bg/${BG[S.dan]||"b01"}.webp)`);
+  const nf=nowFans();let au="";AUD.forEach(([n,k])=>{if(nf>=n)au=k});const ae=$("aud");ae.classList.toggle("on",!!au);st.classList.toggle("au",!!au);if(au&&!ae.src.endsWith(au+".webp"))ae.src=`img/au/${au}.webp`;
   const d=S.dan,r=S.rounds[d]||0,RS=G?G.res:lastRes;
   ["danbtn","danbtn2"].forEach(id=>$(id).querySelector("span").textContent=danName(d));
   $("qdan").textContent=danName(d);
@@ -285,10 +302,9 @@ function paint(){
   $("dots").className="dots"+(QN()===30?" n30":"");$("dots").innerHTML=Array.from({length:QN()},(_,i)=>`<i class="${RS[i]?(RS[i].ok?"on":"ng"):""}"></i>`).join("");
   $("name").value=S.name;[...$("tempo").children].forEach(b=>b.classList.toggle("on",+b.dataset.b===S.bpm));
   renderCos()}
-function renderCos(){const cl=d=>d===0||(S.rounds[d]||0)>=10,now=stageCos();
-  $("cgrid").innerHTML=COS.map((c,i)=>{const un=cl(i),pic=!!c.img,lab=i?`${i}の だん`:"ふだんぎ";
-    const cls=!un?"lock":!pic?"nopic":"";
-    return `<div class="cc ${cls} ${i===now?"now":""}" style="--c:${c.c||"#fff"}"><img src="img/c0.webp" data-s="${pic&&un?c.img:"img/c0.webp"}" alt="">${!un?'<div class="qm">？</div>':!pic?'<div class="qm" style="font-size:12px">じゅんびちゅう</div>':""}<b>${lab}</b></div>`}).join("");
+function renderCos(){const cl=d=>d===0||(S.rounds[d]||0)>=10,now=S.legend?10:stageCos();
+  $("cgrid").innerHTML=[...COS,LEGEND_COS].map((c,i)=>{const un=i===10?S.legend:cl(i),lab=i===10?"でんせつ":i?`${i}の だん`:"ふだんぎ";
+    return `<div class="cc ${un?"":"lock"} ${i===now?"now":""}"><img src="${c.img}" data-s="${c.img}" alt="">${!un?'<div class="qm">？</div>':""}<b>${lab}</b></div>`}).join("");
   $("cgrid").querySelectorAll("img").forEach(im=>im.src=im.dataset.s)}
 function renderDan(){$("dg").innerHTML=[1,2,3,4,5,6,7,8,9,"all"].map(d=>{const r=S.rounds[d]||0;
     if(d==="all"&&!allOpen())return `<button data-d="all" class="all lock">🔒 ぜんぶの だん（ランダム 30もん）<small>9の だんまで クリアすると ひらくよ</small></button>`;
@@ -461,7 +477,7 @@ function correct(f,heard){if(!G||G.cur!==f||f.ok)return;if(G.mode==="home"&&!f.m
   const r=$(prac?"pres":"res");r.querySelector("span").textContent=`「${heard}」`;r.className="res";void r.offsetWidth;r.className="res pop";
   if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;return}
   $("stage").classList.add("hide-q");$("idol").classList.remove("hop");void $("idol").offsetWidth;$("idol").classList.add("hop");
-  $("crowd").classList.add("cheer");setTimeout(()=>$("crowd").classList.remove("cheer"),1500);
+  $("aud").classList.remove("cheer");void $("aud").offsetWidth;$("aud").classList.add("cheer");fxBurst();
   S.pend[S.dan]=(S.pend[S.dan]||0)+1+(Math.random()*3|0);save();G.res.push({f,ok:true});paint()}
 function miss(f){const prac=G.mode==="prac",r=$(prac?"pres":"res");r.className="res miss";r.querySelector("b").textContent=`こたえは ${f.v}`;r.querySelector("span").textContent=f.y;void r.offsetWidth;r.className="res miss pop";
   setTimeout(()=>{r.querySelector("b").textContent="◎せいかい！"},1700);if(prac)$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;else $("stage").classList.add("hide-q")}
@@ -496,13 +512,20 @@ function finishRound(){if(!G)return;const d=S.dan,prac=G.mode==="prac",res=G.res
   else if(prac||d!=="all"||n<25){cheer(t,false);say(n>=res.length*.7?"sugoi":"ganbare",t+.4)}
   setTimeout(()=>{stop();if(clearNow){say("clear",ctx.currentTime);cheer(ctx.currentTime,true);showClear(d)}else showResult(res,prac,all,r,d)},all?3800:1600)}
 const LIVE=[["live1","さいこうの<br>ライブだったね！"],["live2","みんな<br>ありがとー！"],["live3","こえ ちゃんと<br>とどいたよ！"],["live4","きょうも<br>きらきら できたね！"],["live5","また<br>あいに きてね！"]];
+function fxBurst(){if(!FX.on)return;const fx=$("fx"),r=$("idol").getBoundingClientRect();
+  for(let i=0;i<FX.correctN;i++){const e=document.createElement("img");e.className="fxi";e.src=`img/fx/${i%2?"e02":"e01"}.webp`;
+    e.style.left=(r.left+r.width*(.1+Math.random()*.8))+"px";e.style.top=(r.top+r.height*(.1+Math.random()*.5))+"px";
+    e.style.setProperty("--sz",FX.correctSize+"px");e.style.setProperty("--dur",FX.correctDur+"s");e.style.animationDelay=i*.12+"s";e.style.opacity=0;
+    fx.appendChild(e);setTimeout(()=>e.remove(),(FX.correctDur+.5)*1000)}}
 function change(msg){const fx=$("fx");fx.innerHTML='<div class="rain"></div><div class="chg">'+msg+'</div>';
+  if(FX.on)for(let i=0;i<FX.clearN;i++){const e=document.createElement("img");e.className="fxc";e.src=`img/fx/${["e03","e01","e02"][i%3]}.webp`;
+    e.style.left=(Math.random()*90-10)+"%";e.style.setProperty("--sz",FX.clearSize+"px");e.style.setProperty("--dur",FX.clearDur+"s");e.style.setProperty("--dx",(Math.random()*80-40)+"px");e.style.animationDelay=Math.random()*1.4+"s";fx.appendChild(e)}
   const cs=["#ff4f9a","#ffd23f","#5fd6ff","#b14dff","#fff"];
   for(let i=0;i<90;i++){const c=document.createElement("i");c.className="conf";c.style.left=Math.random()*100+"%";c.style.background=cs[i%5];c.style.setProperty("--dx",(Math.random()*80-40)+"px");c.style.animationDelay=Math.random()*1.6+"s";fx.appendChild(c)}
   for(let i=0;i<12;i++){const w=document.createElement("div");w.className="fth";w.style.left=Math.random()*90+"%";w.style.setProperty("--dx",(Math.random()*120-60)+"px");w.style.animationDelay=Math.random()*1.2+"s";
     w.innerHTML=`<svg viewBox="0 0 34 60"><path d="M17 58C16 40 6 30 8 16 10 6 17 2 17 2s7 4 9 14c2 14-8 24-9 42z" fill="${i%2?"#fff":"#ffc3dd"}" opacity=".95"/><path d="M17 58V8" stroke="#ff4f9a" stroke-width="1.2"/></svg>`;fx.appendChild(w)}
   setTimeout(()=>fx.innerHTML="",5200)}
-function showEnding(){const nm=S.name||"アイドル",c=COS[stageCos()];change("でんせつの<br>アイドル たんじょう！");
+function showEnding(){const nm=S.name||"アイドル",c=LEGEND_COS;change("でんせつの<br>アイドル たんじょう！");
   setTimeout(()=>change("ありがとう！"),2600);
   popup(`<h2>🎉 エンディング 🎉</h2><img src="${c.img}" alt=""><p>しょうごう：${LEGEND}</p>
   <p class="sub">${nm}は 九九を ぜんぶ おぼえて<br>みんなの でんせつの アイドルに なったよ！<br>ファン ${S.fans}にん、ほんとうに ありがとう！</p>
@@ -515,7 +538,7 @@ function showResult(res,prac,all,r,d){const n=res.filter(x=>x.ok).length;
   const N=res.length,foot2=!prac&&!all&&N===30?"30もん ぜんぶ せいかいで 1かい クリアだよ":foot;
   popup(`<h2>${all?"ぜんもん せいかい！":`${n} / ${N} せいかい`}</h2><ul class="rl ${N>10?"r30":""}">${list}</ul><p>${foot2}</p>`)}
 function showClear(d){if(d==="all"){showEnding();return}
-  const c=COS[d];popup(`<h2>${d}の だん クリア！</h2><p>あたらしい いしょう！</p><img src="${c.img||"img/c0.webp"}" class="${c.img?"":"sil"}" alt=""><p>しょうごう：${titleHTML()}</p>`)}
+  const c=COS[d];popup(`<h2>${d}の だん クリア！</h2><p>あたらしい いしょう！</p><img src="${c.img}" alt=""><p>しょうごう：${titleHTML()}</p>`)}
 
 /* ---------- ui wiring ---------- */
 let view="home";
