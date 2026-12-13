@@ -213,7 +213,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/13-d</div>
     </div>
   </section>
 </main>
@@ -332,7 +332,7 @@ function norm(s){s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)
 const U={1:["いち"],2:["に"],3:["さん"],4:["し","よん"],5:["ご"],6:["ろく"],7:["しち","なな"],8:["はち"],9:["く","きゅう"]};
 function forms(v){if(v===100)return["ひゃく"];if(v===10)return["じゅう","とお","とう","じゅっ"];if(v<10)return U[v];const t=Math.floor(v/10),u=v%10,T=t===1?["じゅう"]:U[t].map(x=>x+"じゅう");return u?T.flatMap(a=>U[u].map(b=>a+b)):T}
 /* words a child's number was actually heard as (from こえの きろく) */
-const MULTI={"市":[1,4],"し":[4],"シ":[4],"家":[1],"いえ":[1],"イエ":[1],"好き":[7],"すき":[7],"スキ":[7],"ロ":[6],"ろ":[6],"ログ":[6],"録":[6],"ひち":[7],"ヒチ":[7],"空":[9],"くう":[9],"クー":[9],"食う":[9],"九":[9],"J":[10],"j":[10],"Ｊ":[10],"ジェイ":[10],"自":[10],"じ":[10],"ジ":[10],"中":[10],"C":[4,7],"c":[4,7],"Ｃ":[4,7],"シー":[4,7],"四":[4],"死":[4],"詩":[4],"氏":[4]};
+const MULTI={"市":[1,4],"し":[4],"シ":[4],"家":[1],"いえ":[1],"イエ":[1],"好き":[7],"すき":[7],"スキ":[7],"ロ":[6],"ろ":[6],"ログ":[6],"録":[6],"ひち":[7],"ヒチ":[7],"空":[9],"くう":[9],"クー":[9],"食う":[9],"九":[9],"け":[9],"ケ":[9],"K":[9],"k":[9],"KK":[9],"ＫＫ":[9],"Ｋ":[9],"ケー":[9],"けい":[9],"て":[9],"テ":[9],"J":[10],"j":[10],"Ｊ":[10],"ジェイ":[10],"自":[10],"じ":[10],"ジ":[10],"中":[10],"C":[4,7],"c":[4,7],"Ｃ":[4,7],"シー":[4,7],"四":[4],"死":[4],"詩":[4],"氏":[4]};
 function matches(raw,f){const bare=raw.replace(/[\s、。!！?？]|です|だよ$/g,"");if(MULTI[bare]&&MULTI[bare].includes(f.v))return true;
   let s=norm(raw);if(!s)return false;
   const D=String(f.d),M=String(f.m),V=String(f.v),kq=f.y.replace(/\s/g,"");
