@@ -248,7 +248,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-m</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-n</div>
     </div>
   </section>
 </main>
@@ -507,7 +507,8 @@ function correct(f,heard){if(!G||G.cur!==f||f.ok)return;if(G.mode==="home"&&!f.m
   if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;return}
   $("stage").classList.add("hide-q");$("idol").classList.remove("hop");void $("idol").offsetWidth;$("idol").classList.add("hop");
   $("aud").classList.remove("cheer");void $("aud").offsetWidth;$("aud").classList.add("cheer");fxBurst();
-  if(!danDone(S.dan)){const gap=nextMile()-S.fans,step=Math.max(1,Math.round(gap/(QN()*10)*(.6+Math.random()*.8)));S.pend[S.dan]=Math.max(0,Math.min((S.pend[S.dan]||0)+step,gap-1))}save();G.res.push({f,ok:true});paint()}
+  if(!danDone(S.dan)){const gap=nextMile()-S.fans,step=Math.max(1,Math.round(gap/(QN()*10)*(.6+Math.random()*.8)));S.pend[S.dan]=Math.max(0,Math.min((S.pend[S.dan]||0)+step,gap-1))}
+  else S.fans+=Math.max(1+(Math.random()*3|0),Math.round(S.fans/2000*(.6+Math.random()*.8)));/* クリアずみの段でも あそぶたびに ふえる */save();G.res.push({f,ok:true});paint()}
 function miss(f){const prac=G.mode==="prac",r=$(prac?"pres":"res");r.className="res miss";r.querySelector("b").textContent=`こたえは ${f.v}`;r.querySelector("span").textContent=f.y;void r.offsetWidth;r.className="res miss pop";
   setTimeout(()=>{r.querySelector("b").textContent="◎せいかい！"},1700);if(prac)$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;else $("stage").classList.add("hide-q")}
 function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
