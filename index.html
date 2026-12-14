@@ -112,6 +112,13 @@ main{position:relative}
 .cc .qm{position:absolute;top:28%;left:0;right:0;text-align:center;font-size:30px;font-weight:800;color:#fff;text-shadow:0 2px 6px #000}
 .cc b{font-size:11px;white-space:nowrap}
 .cc.now{border-color:var(--sun);background:#ffd23f22}
+ .stg{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:12px;font-weight:800}
+.stg button{height:54px;border-radius:12px;border:2px solid #ffffff33;background:var(--bgi,#ffffff14) center/cover;font-weight:800;font-size:12px;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000;position:relative}
+.stg button.on{border-color:var(--sun);box-shadow:0 0 10px var(--sun)}
+.stg button.lock{filter:grayscale(1) brightness(.45)}
+.cc.on{border-color:var(--sun);box-shadow:0 0 10px var(--sun);background:#ffd23f22}
+.cc.auto{justify-content:center;font-weight:800;font-size:13px;text-align:center;line-height:1.4}
+.cc.auto small{font-size:10px;opacity:.75;font-weight:500}
 .ctitle{font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .cfan{margin-left:auto;font-weight:800}.cfan b{color:var(--sun);font-size:17px}
 /* settings */
@@ -224,6 +231,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
   <section class="view" id="v-cos">
     <div class="ctitle"><span>いまの しょうごう</span><span class="ttl" id="ttl2"></span><span class="cfan">ファン <b id="fan2">0にん</b></span></div>
     <div class="cgrid" id="cgrid"></div>
+    <div class="stg" id="stg"></div>
   </section>
 
   <section class="view" id="v-set">
@@ -234,7 +242,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-c</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-d</div>
     </div>
   </section>
 </main>
@@ -273,7 +281,11 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cleared=()=>{let n=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10)n++;return n};
 const titleHTML=()=>S.legend?LEGEND:TITLES[cleared()];
 const stageCos=()=>{let c=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10)c=d;return c};
-const stageImg=()=>S.legend?LEGEND_COS.img:COS[stageCos()].img;
+const cosOpen=i=>i===10?S.legend:i===0||(S.rounds[i]||0)>=10;
+const STG=[["b01","ハート"],["b03","もり"],["b02","よる"]];
+const stgOpen=k=>k==="b01"||k==="b03"&&(S.rounds[3]||0)>=10||k==="b02"&&(S.rounds[6]||0)>=10;
+const stageImg=()=>S.cos!=null&&cosOpen(S.cos)?[...COS,LEGEND_COS][S.cos].img:S.legend?LEGEND_COS.img:COS[stageCos()].img;
+const stageBg=()=>S.stg&&stgOpen(S.stg)?S.stg:BG[S.dan]||"b01";
 const QN=()=>S.dan==="all"?30:10;
 const allOpen=()=>cleared()>=9;
 const danName=d=>d==="all"?"ぜんぶの だん":`${d}の だん`;
@@ -293,7 +305,7 @@ function paint(){
   $("nm").textContent=S.name||"アイドル";$("ttl").innerHTML=titleHTML();$("ttl2").innerHTML=titleHTML();
   $("fan").textContent=`ファン ${nowFans()}にん`;$("fan2").textContent=`${S.fans}にん`;
     const im=stageImg();if(!$("idol").src.endsWith(im))$("idol").src=im;
-  const st=$("stage");st.classList.add("bg");st.style.setProperty("--bgi",`url(img/bg/${BG[S.dan]||"b01"}.webp)`);
+  const st=$("stage");st.classList.add("bg");st.style.setProperty("--bgi",`url(img/bg/${stageBg()}.webp)`);
   const nf=nowFans();let au="";AUD.forEach(([n,k])=>{if(nf>=n)au=k});const ae=$("aud");ae.classList.toggle("on",!!au);st.classList.toggle("au",!!au);if(au&&!ae.src.endsWith(au+".webp"))ae.src=`img/au/${au}.webp`;
   const d=S.dan,r=S.rounds[d]||0,RS=G?G.res:lastRes;
   ["danbtn","danbtn2"].forEach(id=>$(id).querySelector("span").textContent=danName(d));
@@ -302,9 +314,13 @@ function paint(){
   $("dots").className="dots"+(QN()===30?" n30":"");$("dots").innerHTML=Array.from({length:QN()},(_,i)=>`<i class="${RS[i]?(RS[i].ok?"on":"ng"):""}"></i>`).join("");
   $("name").value=S.name;[...$("tempo").children].forEach(b=>b.classList.toggle("on",+b.dataset.b===S.bpm));
   renderCos()}
-function renderCos(){const cl=d=>d===0||(S.rounds[d]||0)>=10,now=S.legend?10:stageCos();
-  $("cgrid").innerHTML=[...COS,LEGEND_COS].map((c,i)=>{const un=i===10?S.legend:cl(i),lab=i===10?"でんせつ":i?`${i}の だん`:"ふだんぎ";
-    return `<div class="cc ${un?"":"lock"} ${i===now?"now":""}"><img src="${c.img}" data-s="${c.img}" alt="">${!un?'<div class="qm">？</div>':""}<b>${lab}</b></div>`}).join("");
+function renderCos(){const pick=S.cos!=null&&cosOpen(S.cos)?S.cos:null;
+  $("cgrid").innerHTML=[...COS,LEGEND_COS].map((c,i)=>{const un=cosOpen(i),lab=i===10?"でんせつ":i?`${i}の だん`:"ふだんぎ";
+    return `<div class="cc ${un?"":"lock"} ${i===pick?"on":""}" data-c="${i}"><img src="${c.img}" data-s="${c.img}" alt="">${!un?'<div class="qm">？</div>':""}<b>${lab}</b></div>`}).join("")
+    +`<div class="cc auto ${pick==null?"on":""}" data-c="auto">おまかせ<small>さいしんの<br>いしょう</small></div>`;
+  const sp=S.stg&&stgOpen(S.stg)?S.stg:null;
+  $("stg").innerHTML=`<span>ステージ</span><button data-s="auto" class="${sp?"":"on"}">おまかせ</button>`+STG.map(([k,n])=>{const o=stgOpen(k);
+    return `<button data-s="${k}" class="${o?"":"lock"} ${sp===k?"on":""}" style="--bgi:url(img/bg/${k}.webp)">${o?n:`🔒<br>${k==="b03"?3:6}の だん`}</button>`}).join("");
   $("cgrid").querySelectorAll("img").forEach(im=>im.src=im.dataset.s)}
 function renderDan(){$("dg").innerHTML=[1,2,3,4,5,6,7,8,9,"all"].map(d=>{const r=S.rounds[d]||0;
     if(d==="all"&&!allOpen())return `<button data-d="all" class="all lock">🔒 ぜんぶの だん（ランダム 30もん）<small>9の だんまで クリアすると ひらくよ</small></button>`;
@@ -542,6 +558,8 @@ function showClear(d){if(d==="all"){showEnding();return}
 
 /* ---------- ui wiring ---------- */
 let view="home";
+$("cgrid").addEventListener("click",e=>{const c=e.target.closest(".cc");if(!c||c.classList.contains("lock"))return;S.cos=c.dataset.c==="auto"?null:+c.dataset.c;save();paint()});
+$("stg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.classList.contains("lock"))return;S.stg=b.dataset.s==="auto"?null:b.dataset.s;save();paint()});
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;if(v===view)return;if(G)stop();view=v;
   [...$("nav").children].forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   if(v==="prac"){const f=fact(S.dan==="all"?2:S.dan,4);$("pq").innerHTML=`${f.d} × ${f.m}`;requestAnimationFrame(()=>balls(f.d,f.m))}paint()});
@@ -565,7 +583,7 @@ $("logb").addEventListener("click",()=>{const txt=LOG.slice(-120).join("\n")||"�
   $("lcopy").onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$("lcopy").textContent="コピーしました",()=>$("lcopy").textContent="コピーできませんでした")};
   $("lclr").onclick=()=>{LOG=[];logW("--");$("pop").classList.remove("on")};$("lno").onclick=()=>$("pop").classList.remove("on")});
 function popupConfirm(){$("popin").innerHTML='<h2>リセットする？</h2><p>ファン・クリア・しょうごう・いしょうが ぜんぶ さいしょに もどります</p><button class="big" id="yes" style="background:#c0304a">けす</button><button class="lnk" id="no" style="color:#2b1257">やめる</button>';$("pop").classList.add("on");
-  $("yes").onclick=()=>{S={...S,dan:1,rounds:{},fans:0,pend:{},weak:{},legend:false};lastRes=[];save();paint();$("pop").classList.remove("on")};$("no").onclick=()=>$("pop").classList.remove("on")}
+  $("yes").onclick=()=>{S={...S,dan:1,rounds:{},fans:0,pend:{},weak:{},legend:false,cos:null,stg:null};lastRes=[];save();paint();$("pop").classList.remove("on")};$("no").onclick=()=>$("pop").classList.remove("on")}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G)stop()});
 addEventListener("resize",()=>{if(view==="prac"&&G&&G.cur)balls(G.cur.d,G.cur.m)});
 if(framed||!SR)$("envwarn").innerHTML=`<div class="warn">${!SR?"この ブラウザでは こえが きけません。Android か パソコンの Chrome で ひらいてね。":"この がめんは わくの なかに ひらかれています。マイクが つかえない ときは、リンクを Chrome で じかに ひらいてね。"}</div>`;
