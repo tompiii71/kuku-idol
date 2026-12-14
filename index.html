@@ -242,7 +242,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-d</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-e</div>
     </div>
   </section>
 </main>
@@ -499,7 +499,8 @@ function miss(f){const prac=G.mode==="prac",r=$(prac?"pres":"res");r.className="
   setTimeout(()=>{r.querySelector("b").textContent="◎せいかい！"},1700);if(prac)$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;else $("stage").classList.add("hide-q")}
 function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
   while(G&&G.next<ctx.currentTime+.3){const t=G.next;G.next+=bar;
-    if(G.intro){G.intro=false;drums(t,spb,false);const dk=S.dan==="all"?"zenbu":"d"+S.dan;say(dk,t);say("ikuyo",t+2*spb);
+    if(G.intro){G.intro=false;drums(t,spb,false);const dk=S.dan==="all"?"zenbu":"d"+S.dan,ti=t+Math.max(3*spb,clipLen(dk)+.15);say(dk,t);say("ikuyo",ti);
+      if(ti+clipLen("ikuyo")>t+bar-.05){drums(t+bar,spb,false);G.next+=bar}
       HOOK.forEach(([m,s,l])=>lead(t+s*spb/2,m,l*spb/2*.9,.07));on(t,()=>{if(G&&G.mode==="home"){$("q").textContent=danName(S.dan);$("yomi").textContent="いくよー！"}});continue}
     if(G.ending){G.next=Infinity;break}
     if(G.mode==="prac"){/* おぼえるモード: the idol says the question, then the answer */
