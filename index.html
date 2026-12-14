@@ -242,7 +242,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-f</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-g</div>
     </div>
   </section>
 </main>
@@ -314,10 +314,10 @@ function paint(){
   $("dots").className="dots"+(QN()===30?" n30":"");$("dots").innerHTML=Array.from({length:QN()},(_,i)=>`<i class="${RS[i]?(RS[i].ok?"on":"ng"):""}"></i>`).join("");
   $("name").value=S.name;[...$("tempo").children].forEach(b=>b.classList.toggle("on",+b.dataset.b===S.bpm));
   renderCos()}
-function renderCos(){const pick=S.cos!=null&&cosOpen(S.cos)?S.cos:null;
+function renderCos(){const pick=S.cos!=null&&cosOpen(S.cos)?S.cos:S.legend?10:stageCos();
   $("cgrid").innerHTML=[...COS,LEGEND_COS].map((c,i)=>{const un=cosOpen(i),lab=i===10?"でんせつ":i?`${i}の だん`:"ふだんぎ";
     return `<div class="cc ${un?"":"lock"} ${i===pick?"on":""}" data-c="${i}"><img src="${c.img}" data-s="${c.img}" alt="">${!un?'<div class="qm">？</div>':""}<b>${lab}</b></div>`}).join("")
-    +`<div class="cc auto ${pick==null?"on":""}" data-c="auto">おまかせ<small>さいしんの<br>いしょう</small></div>`;
+    ;
   const sp=S.stg&&stgOpen(S.stg)?S.stg:null;
   $("stg").innerHTML=`<span>ステージ</span><button data-s="auto" class="${sp?"":"on"}">おまかせ</button>`+STG.map(([k,n])=>{const o=stgOpen(k);
     return `<button data-s="${k}" class="${o?"":"lock"} ${sp===k?"on":""}" style="--bgi:url(img/bg/${k}.webp)">${o?n:`🔒<br>${k==="b03"?3:6}の だん`}</button>`}).join("");
@@ -524,7 +524,7 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
 function finishRound(){if(!G)return;const d=S.dan,prac=G.mode==="prac",res=G.res.slice(),n=res.filter(x=>x.ok).length,all=n===res.length&&n>0,t=ctx.currentTime;
   let clearNow=false,r=0;
   if(all){const L=LIVE[Math.random()*LIVE.length|0];cheer(t,true);say(L[0],t+1.1);change(L[1]);
-    if(!prac){const before=S.rounds[d]||0;S.rounds[d]=before+1;r=S.rounds[d];clearNow=before<10&&r>=10;if(clearNow){S.fans+=S.pend[d]||0;S.pend[d]=0;if(d==="all")S.legend=true}save()}}
+    if(!prac){const before=S.rounds[d]||0;S.rounds[d]=before+1;r=S.rounds[d];clearNow=before<10&&r>=10;if(clearNow){S.fans+=S.pend[d]||0;S.pend[d]=0;S.cos=null;if(d==="all")S.legend=true}save()}}
   else if(!prac&&d==="all"&&n>=25){cheer(t,true);say("sugoi",t+.4)}
   else if(prac||d!=="all"||n<25){cheer(t,false);say(n>=res.length*.7?"sugoi":"ganbare",t+.4)}
   setTimeout(()=>{stop();if(clearNow){say("clear",ctx.currentTime);cheer(ctx.currentTime,true);showClear(d)}else showResult(res,prac,all,r,d)},all?3800:1600)}
