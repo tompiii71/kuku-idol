@@ -68,7 +68,7 @@ main{position:relative}
 .side{display:flex;flex-direction:column;align-items:center;min-width:0}
 .qdan{font-size:13px;font-weight:800;color:var(--pink)}
 .q{font-weight:800;font-size:clamp(46px,15vw,76px);line-height:1.1;white-space:nowrap}
-.yomi{font-size:20px;font-weight:800;color:#7a4bd6;min-height:21px}
+.yomi{font-size:20px;font-weight:800;color:#7a4bd6;min-height:21px;word-break:keep-all;line-height:1.25}.yomi .w{display:inline-block;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 10px;border-radius:99px;background:#eee;color:#666;font-size:13px;max-width:100%;font-weight:800;white-space:nowrap}
 .heard{font-size:15px;font-weight:800;color:#8a7aa8;min-height:20px;max-width:100%;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill svg{width:16px;height:16px}
@@ -248,7 +248,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-r</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-s</div>
     </div>
   </section>
 </main>
@@ -499,7 +499,7 @@ function drums(t,spb,duck){const e=spb/2,[root,tri]=CH[G.chord%4];
 function ask(t,f,again){const prac=G.mode==="prac";
   say(f.k,t);const end=t+clipLen(f.k)+.12;
   on(t,()=>{if(!G)return;G.listening=false;listen=null;micHush();pill();$("heard").textContent="";$("pheard").textContent="";
-    if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ？</em>`;balls(f.d,f.m)}else{$("q").textContent=`${f.d} × ${f.m}`;$("yomi").textContent=f.y;$("stage").classList.remove("hide-q")}});
+    if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ？</em>`;balls(f.d,f.m)}else{$("q").textContent=`${f.d} × ${f.m}`;$("yomi").innerHTML=f.y.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ");$("stage").classList.remove("hide-q")}});
   on(end,()=>{if(!G||G.cur!==f)return;G.listening=true;pill();openListen(f,end,heard=>correct(f,heard))})}
 function correct(f,heard){if(!G||G.cur!==f||f.ok)return;if(G.mode==="home"&&!f.miss)wk(f,-1);clearTimeout(wrongT);logW("  ◎ "+heard);f.ok=true;f.okAt=ctx.currentTime;G.listening=false;pill();const now=ctx.currentTime,prac=G.mode==="prac";
   shan(now);cheer(now+.05,false);mus.gain.setTargetAtTime(.55,now,.05);say(Math.random()<.5?"seikai":"sugoi",now+.25);
