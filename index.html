@@ -242,7 +242,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-k</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-l</div>
     </div>
   </section>
 </main>
@@ -298,12 +298,17 @@ function crowdSVG(n){const cols=["#ff4f9a","#5fd6ff","#ffd23f","#b14dff","#7dffb
   return `<svg viewBox="0 0 100 30" preserveAspectRatio="xMidYMax slice">${s}</svg>`}
 /* one silhouette per fan (starts at 0), up to 60 on stage */
 /* fans cheering now = settled fans + fans gained in this 段 (they settle when the 段 is cleared) */
+/* ファン：段をクリアするたびに MILE の人数に、伝説のアイドルで 100まんにんに。とちゅうは正解ごとに少しずつ（クリアまで仮のファン） */
+const MILE=[0,500,2000,5000,12000,30000,60000,120000,250000,500000],FINAL=1000000;
+const danDone=d=>(S.rounds[d]||0)>=10;
+const nextMile=()=>S.dan==="all"?FINAL:MILE[Math.min(9,cleared()+1)];
+const fmt=n=>n<10000?String(n):Math.floor(n/10000)+"まん"+(n%10000?n%10000:"");
 const nowFans=()=>S.fans+(S.pend[S.dan]||0);
 const crowdN=()=>Math.min(60,nowFans());
 let lastCrowd=-1;
 function paint(){
   $("nm").textContent=S.name||"アイドル";$("ttl").innerHTML=titleHTML();$("ttl2").innerHTML=titleHTML();
-  $("fan").textContent=`ファン ${nowFans()}にん`;$("fan2").textContent=`${S.fans}にん`;
+  $("fan").textContent=`ファン ${fmt(nowFans())}にん`;$("fan2").textContent=`${fmt(S.fans)}にん`;
     const im=stageImg();if(!$("idol").src.endsWith(im))$("idol").src=im;
   const st=$("stage");st.classList.add("bg");st.style.setProperty("--bgi",`url(img/bg/${stageBg()}.webp)`);
   const nf=nowFans();let au="";AUD.forEach(([n,k])=>{if(nf>=n)au=k});const ae=$("aud");ae.classList.toggle("on",!!au);st.classList.toggle("au",!!au);if(au&&!ae.src.endsWith(au+".webp"))ae.src=`img/au/${au}.webp`;
@@ -494,7 +499,7 @@ function correct(f,heard){if(!G||G.cur!==f||f.ok)return;if(G.mode==="home"&&!f.m
   if(prac){$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;return}
   $("stage").classList.add("hide-q");$("idol").classList.remove("hop");void $("idol").offsetWidth;$("idol").classList.add("hop");
   $("aud").classList.remove("cheer");void $("aud").offsetWidth;$("aud").classList.add("cheer");fxBurst();
-  S.pend[S.dan]=(S.pend[S.dan]||0)+1+(Math.random()*3|0);save();G.res.push({f,ok:true});paint()}
+  if(!danDone(S.dan)){const gap=nextMile()-S.fans,step=Math.max(1,Math.round(gap/(QN()*10)*(.6+Math.random()*.8)));S.pend[S.dan]=Math.max(0,Math.min((S.pend[S.dan]||0)+step,gap-1))}save();G.res.push({f,ok:true});paint()}
 function miss(f){const prac=G.mode==="prac",r=$(prac?"pres":"res");r.className="res miss";r.querySelector("b").textContent=`こたえは ${f.v}`;r.querySelector("span").textContent=f.y;void r.offsetWidth;r.className="res miss pop";
   setTimeout(()=>{r.querySelector("b").textContent="◎せいかい！"},1700);if(prac)$("pq").innerHTML=`${f.d} × ${f.m} <em>＝ ${f.v}</em>`;else $("stage").classList.add("hide-q")}
 function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
@@ -524,7 +529,7 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
 function finishRound(){if(!G)return;const d=S.dan,prac=G.mode==="prac",res=G.res.slice(),n=res.filter(x=>x.ok).length,all=n===res.length&&n>0,t=ctx.currentTime;
   let clearNow=false,r=0;
   if(all){const L=LIVE[Math.random()*LIVE.length|0];cheer(t,true);say(L[0],t+1.1);change(L[1]);
-    if(!prac){const before=S.rounds[d]||0;S.rounds[d]=before+1;r=S.rounds[d];clearNow=before<10&&r>=10;if(clearNow){S.fans+=S.pend[d]||0;S.pend[d]=0;S.cos=null;if(d==="all")S.legend=true}save()}}
+    if(!prac){const before=S.rounds[d]||0;S.rounds[d]=before+1;r=S.rounds[d];clearNow=before<10&&r>=10;if(clearNow){S.pend[d]=0;S.cos=null;if(d==="all")S.legend=true;S.fans=Math.max(S.fans,d==="all"?FINAL:MILE[cleared()])}save()}}
   else if(!prac&&d==="all"&&n>=25){cheer(t,true);say("sugoi",t+.4)}
   else if(prac||d!=="all"||n<25){cheer(t,false);say(n>=res.length*.7?"sugoi":"ganbare",t+.4)}
   setTimeout(()=>{stop();if(clearNow){say("clear",ctx.currentTime);cheer(ctx.currentTime,true);showClear(d)}else showResult(res,prac,all,r,d)},all?3800:1600)}
@@ -545,7 +550,7 @@ function change(msg){const fx=$("fx");fx.innerHTML='<div class="rain"></div><div
 function showEnding(){const nm=S.name||"アイドル",c=LEGEND_COS;change("でんせつの<br>アイドル たんじょう！");
   setTimeout(()=>change("ありがとう！"),2600);
   popup(`<h2>🎉 エンディング 🎉</h2><img src="${c.img}" alt=""><p>しょうごう：${LEGEND}</p>
-  <p class="sub">${nm}は 九九を ぜんぶ おぼえて<br>みんなの でんせつの アイドルに なったよ！<br>ファン ${S.fans}にん、ほんとうに ありがとう！</p>
+  <p class="sub">${nm}は 九九を ぜんぶ おぼえて<br>みんなの でんせつの アイドルに なったよ！<br>ファン ${fmt(S.fans)}にん、ほんとうに ありがとう！</p>
   <p class="sub">これからも すきな だんで あそべるよ ♪</p>`);
   $("popin").classList.add("endg");$("pok").textContent="これからも あそぶ！";$("pok").onclick=()=>{$("popin").classList.remove("endg");$("pop").classList.remove("on")}}
 function popup(html){$("popin").classList.remove("endg");$("popin").innerHTML=html+'<button class="big" id="pok">OK！</button>';$("pop").classList.add("on");$("pok").onclick=()=>$("pop").classList.remove("on")}
@@ -594,10 +599,10 @@ if(/^#(prac|cos|set)$/.test(location.hash))document.querySelector(`nav [data-v=$
 /* おためし用：?zenkuri で全クリ状態（今のセーブは .bak に保存）、?modosu で元にもどす */
 {const P=new URLSearchParams(location.search),BK=KEY+".bak";
   if(P.has("zenkuri")){if(!localStorage.getItem(BK))localStorage.setItem(BK,JSON.stringify(S));
-    const r={all:10};for(let d=1;d<=9;d++)r[d]=10;S={...S,rounds:r,legend:true,pend:{},fans:Math.max(S.fans,1500)};save();history.replaceState(null,"",location.pathname);paint();setTimeout(showEnding,700)}
+    const r={all:10};for(let d=1;d<=9;d++)r[d]=10;S={...S,rounds:r,legend:true,pend:{},fans:FINAL};save();history.replaceState(null,"",location.pathname);paint();setTimeout(showEnding,700)}
   else if(P.has("made")){const n=Math.max(0,Math.min(9,+P.get("made")||0)),sk={heart:"b01",mori:"b03",yoru:"b02"}[P.get("stage")]||null;
     if(!localStorage.getItem(BK))localStorage.setItem(BK,JSON.stringify(S));
-    const r={};let f=0;for(let d=1;d<=n;d++){r[d]=10;f+=200}
+    const r={};for(let d=1;d<=n;d++)r[d]=10;const f=MILE[n];
     S={...S,rounds:r,legend:false,pend:{},cos:null,stg:sk,dan:n<9?n+1:"all",fans:f};save();history.replaceState(null,"",location.pathname);paint();
     popup(`<h2>おためし</h2><p>${n}の だんまで クリアした じょうたいに したよ</p>`)}
   else if(P.has("modosu")){const b=localStorage.getItem(BK);history.replaceState(null,"",location.pathname);
