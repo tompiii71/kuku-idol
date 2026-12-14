@@ -242,7 +242,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-g</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-h</div>
     </div>
   </section>
 </main>
@@ -595,8 +595,13 @@ if(/^#(prac|cos|set)$/.test(location.hash))document.querySelector(`nav [data-v=$
 {const P=new URLSearchParams(location.search),BK=KEY+".bak";
   if(P.has("zenkuri")){if(!localStorage.getItem(BK))localStorage.setItem(BK,JSON.stringify(S));
     const r={all:10};for(let d=1;d<=9;d++)r[d]=10;S={...S,rounds:r,legend:true,pend:{},fans:Math.max(S.fans,1500)};save();history.replaceState(null,"",location.pathname);paint();setTimeout(showEnding,700)}
+  else if(P.has("made")){const n=Math.max(0,Math.min(9,+P.get("made")||0)),sk={heart:"b01",mori:"b03",yoru:"b02"}[P.get("stage")]||null;
+    if(!localStorage.getItem(BK))localStorage.setItem(BK,JSON.stringify(S));
+    const r={};let f=0;for(let d=1;d<=n;d++){r[d]=10;f+=200}
+    S={...S,rounds:r,legend:false,pend:{},cos:null,stg:sk,dan:n<9?n+1:"all",fans:f};save();history.replaceState(null,"",location.pathname);paint();
+    popup(`<h2>おためし</h2><p>${n}の だんまで クリアした じょうたいに したよ</p>`)}
   else if(P.has("modosu")){const b=localStorage.getItem(BK);history.replaceState(null,"",location.pathname);
-    if(b){S={...S,...JSON.parse(b)};localStorage.removeItem(BK);save();paint();popup("<h2>もとに もどしたよ</h2>")}else popup("<h2>もどす データが ないよ</h2>")}}
+    if(b){S={...S,cos:null,stg:null,...JSON.parse(b)};localStorage.removeItem(BK);save();paint();popup("<h2>もとに もどしたよ</h2>")}else popup("<h2>もどす データが ないよ</h2>")}}
 window.__kuku={matches,fact,forms,norm};
 }
 </script>
