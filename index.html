@@ -113,7 +113,7 @@ main{position:relative}
 .cc b{font-size:11px;white-space:nowrap}
 .cc.now{border-color:var(--sun);background:#ffd23f22}
  .stg{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:12px;font-weight:800}
-.stg button{height:54px;border-radius:12px;border:2px solid #ffffff33;background:var(--bgi,#ffffff14) center/cover;font-weight:800;font-size:12px;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000;position:relative}
+.stg button{height:54px;border-radius:12px;border:2px solid #ffffff33;background:var(--bgi,#ffffff14) center/cover;font-weight:800;font-size:clamp(9px,2.7vw,11px);padding:0 1px;white-space:nowrap;letter-spacing:-.02em;line-height:1.2;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000;position:relative}
 .stg button.on{border-color:var(--sun);box-shadow:0 0 10px var(--sun)}
 .stg button.lock{filter:grayscale(1) brightness(.45)}
 .cc.on{border-color:var(--sun);box-shadow:0 0 10px var(--sun);background:#ffd23f22}
@@ -242,7 +242,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-j</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-k</div>
     </div>
   </section>
 </main>
@@ -282,7 +282,7 @@ const cleared=()=>{let n=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10)n++;retu
 const titleHTML=()=>S.legend?LEGEND:TITLES[cleared()];
 const stageCos=()=>{let c=0;for(let d=1;d<=9;d++)if((S.rounds[d]||0)>=10)c=d;return c};
 const cosOpen=i=>i===10?S.legend:i===0||(S.rounds[i]||0)>=10;
-const STG=[["b01","ハート"],["b03","もり"],["b02","よる"]];
+const STG=[["b01","ハート"],["b03","フォレスト"],["b02","ナイトフェス"]];
 const stgOpen=k=>k==="b01"||k==="b03"&&(S.rounds[3]||0)>=10||k==="b02"&&(S.rounds[6]||0)>=10;
 const stageImg=()=>S.cos!=null&&cosOpen(S.cos)?[...COS,LEGEND_COS][S.cos].img:S.legend?LEGEND_COS.img:COS[stageCos()].img;
 const stageBg=()=>S.stg&&stgOpen(S.stg)?S.stg:BG[S.dan]||"b01";
