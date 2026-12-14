@@ -248,7 +248,7 @@ nav button.on{opacity:1;background:#ffffff18;color:var(--sun)}
       <div class="row"><label>マイクの テスト</label><div class="mic"><button id="mtest">はなしてみる</button><span id="mres">ボタンを おして なにか いってね</span></div></div>
       <div id="envwarn"></div>
       <button class="rst" id="reset">リセット（さいしょから やりなおす）</button>
-      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-q</div>
+      <div class="small">こえ：HTS voice「Mei」(名古屋工業大学, CC BY 3.0) をもとに作成。曲・キャラクターはこのアプリのオリジナルです。<br>マイクは Android の Chrome と パソコンの Chrome で つかえます。<br>バージョン 12/14-r</div>
     </div>
   </section>
 </main>
@@ -532,7 +532,7 @@ function tick(){if(!G)return;const spb=60/S.bpm,bar=4*spb;
       if(c.retry){if(t-c.wrongAt>.6){c.retry=false;again=true}}
       else if(++c.wait>=3){c.miss++;again=true;if(G.mode==="home")wk(c,1)}
       if(again){c.wait=0;listen=null;G.listening=false;
-        if(c.miss>=2){c.gaveUp=true;if(G.mode==="home")wk(c,1);if(G.mode==="home")G.res.push({f:c,ok:false});on(t,()=>{if(G){G.listening=false;pill();miss(c);paint()}})}
+        if(c.miss>=3){c.gaveUp=true;if(G.mode==="home")wk(c,1);if(G.mode==="home")G.res.push({f:c,ok:false});on(t,()=>{if(G){G.listening=false;pill();miss(c);paint()}})}
         else{say("again",t);ask(t+Math.max(.6,clipLen("again")+.1),c,true)}}}
     drums(t,spb,duck)}}
 function finishRound(){if(!G)return;const d=S.dan,prac=G.mode==="prac",res=G.res.slice(),n=res.filter(x=>x.ok).length,all=n===res.length&&n>0,t=ctx.currentTime;
